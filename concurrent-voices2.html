@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concurrent Voices — Kings, Prophets, and Empires</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0f1114; --surface:#1a1d23; --surface-2:#22262e; --border:#2a2d35;
+    --text:#e8e4df; --text-muted:#8a8580; --text-dim:#585550; --accent:#d4a853;
+    --good:#3a8a5c; --bad:#b5442d; --mixed:#c69f3c; --brief:#5a6a7a;
+    --egypt:#c9a44a; --aram:#8a5640; --assyria:#a03830; --babylon:#6b4380; --persia:#3a7a8a;
+    --pin1:#d4a853; --pin2:#b9bfc8;
+    --north-tint: rgba(120, 80, 60, 0.08);
+    --south-tint: rgba(60, 100, 120, 0.08);
+    --prophet-tint: rgba(180, 140, 60, 0.06);
+    --event-line: rgba(255,255,255,0.22);
+    --event-line-strong: rgba(255,255,255,0.5);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { overflow-x:hidden; }
+  body {
+    background:var(--bg); color:var(--text);
+    font-family:'Source Sans Pro', sans-serif; font-weight:300; min-height:100vh;
+  }
+  .container { max-width:1100px; margin:0 auto; padding:30px 22px 56px; position:relative; }
+
+  header { text-align:center; margin-bottom:18px; }
+  header h1 {
+    font-family:'Cormorant Garamond', serif; font-weight:700;
+    font-size:clamp(1.8rem, 4vw, 2.4rem); letter-spacing:0.02em; margin-bottom:6px;
+  }
+  header h1 span { color:var(--accent); }
+  header .subtitle {
+    font-size:0.92rem; color:var(--text-muted); max-width:760px; margin:0 auto; line-height:1.6;
+  }
+  header .subtitle em { color:var(--text); font-style:italic; }
+  .v2tag {
+    display:inline-block; margin-top:8px; font-size:0.66rem; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--text-dim); border:1px solid var(--border);
+    border-radius:12px; padding:3px 11px;
+  }
+  .expand-btn {
+    position:absolute; top:8px; right:14px; background:var(--surface);
+    border:1px solid var(--border); color:var(--text-muted); font-family:'Source Sans Pro', sans-serif;
+    font-size:0.74rem; padding:8px 13px; border-radius:14px; cursor:pointer; min-height:38px; z-index:20;
+  }
+  .expand-btn:hover { border-color:var(--accent); color:var(--text); }
+
+  /* Mode bar (house pattern) */
+  .mode-bar { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .mode-btn {
+    background:var(--surface); border:1px solid var(--border); color:var(--text-muted);
+    font-family:'Source Sans Pro', sans-serif; font-size:0.84rem; padding:10px 17px;
+    border-radius:18px; cursor:pointer; transition:all 0.15s ease; min-height:44px;
+  }
+  .mode-btn:hover { color:var(--text); border-color:var(--accent); }
+  .mode-btn.active { background:rgba(212,168,83,0.14); border-color:var(--accent); color:var(--accent); }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .timeline:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  .sr-only {
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+
+  .aha-banner {
+    text-align:center; font-family:'Cormorant Garamond', serif; font-size:1.02rem; font-style:italic;
+    color:var(--text-muted); max-width:800px; margin:0 auto 14px; line-height:1.5; min-height:2.2em;
+  }
+  .aha-banner strong { color:var(--accent); font-weight:600; font-style:normal; }
+
+  /* ---------- EXPLORE ---------- */
+  .jump-bar { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .jump-btn {
+    background:var(--surface); border:1px solid var(--border); color:var(--text-muted);
+    font-family:'Source Sans Pro', sans-serif; font-size:0.78rem; padding:8px 12px;
+    border-radius:14px; cursor:pointer; transition:all 0.15s ease; letter-spacing:0.02em; min-height:38px;
+  }
+  .jump-btn:hover { border-color:var(--accent); color:var(--text); background:var(--surface-2); }
+  .jump-btn .yr { color:var(--accent); font-weight:600; margin-right:4px; }
+
+  .legend { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:12px; font-size:0.76rem; }
+  .legend-section { display:flex; gap:10px; align-items:center; color:var(--text-muted); flex-wrap:wrap; }
+  .legend-section + .legend-section { border-left:1px solid var(--border); padding-left:16px; }
+  .legend-label {
+    font-family:'Cormorant Garamond', serif; font-size:0.72rem; color:var(--text-dim);
+    text-transform:uppercase; letter-spacing:0.1em;
+  }
+  .legend-item { display:flex; align-items:center; gap:5px; }
+  .legend-swatch { width:12px; height:12px; border-radius:2px; flex-shrink:0; }
+  .sw-good{background:var(--good);} .sw-bad{background:var(--bad);}
+  .sw-mixed{background:var(--mixed);} .sw-brief{background:var(--brief);}
+  .sw-prophet{background:linear-gradient(90deg, var(--accent), #b08838);}
+  .sw-ghost{background:transparent; border:1px dashed var(--accent);}
+
+  .timeline-shell { background:var(--surface); border:1px solid var(--border); border-radius:8px; overflow:hidden; position:relative; }
+  .timeline-scroll { overflow-x:auto; overflow-y:hidden; position:relative; }
+  .timeline-scroll::-webkit-scrollbar { height:10px; }
+  .timeline-scroll::-webkit-scrollbar-track { background:var(--bg); }
+  .timeline-scroll::-webkit-scrollbar-thumb { background:var(--border); border-radius:5px; }
+  .timeline { position:relative; padding-top:10px; cursor:crosshair; }
+
+  .year-axis { position:relative; height:24px; border-bottom:1px solid var(--border); }
+  .year-tick { position:absolute; top:0; bottom:0; width:1px; background:var(--border); }
+  .year-tick-label {
+    position:absolute; top:3px; transform:translateX(-50%); font-size:0.68rem;
+    color:var(--text-muted); font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .year-tick-major .year-tick-label { color:var(--text); font-weight:600; }
+
+  .events-rail { position:relative; height:22px; }
+  .event-pin {
+    position:absolute; top:0; transform:translateX(-50%); width:28px; height:22px;
+    background:transparent; border:none; cursor:pointer; padding:0; z-index:4;
+    transition:opacity 0.3s;
+  }
+  .event-pin::after {
+    content:''; display:block; width:9px; height:9px; border-radius:50%;
+    background:var(--text-muted); margin:6px auto 0; transition:transform 0.15s, background 0.15s;
+  }
+  .event-pin.major::after { background:var(--accent); width:12px; height:12px; margin-top:5px; }
+  .event-pin:hover::after, .event-pin:focus-visible::after { transform:scale(1.4); background:var(--accent); }
+
+  .tracks-wrap { position:relative; }
+  .track { position:relative; border-bottom:1px solid var(--border); }
+  .track.north { background:var(--north-tint); }
+  .track.south { background:var(--south-tint); }
+  .track.prophets { background:var(--prophet-tint); }
+  .track-label {
+    position:sticky; left:0; z-index:8; top:2px;
+    background:linear-gradient(90deg, var(--surface) 70%, transparent 100%);
+    padding:3px 10px 3px 12px; font-family:'Cormorant Garamond', serif; font-size:0.74rem;
+    font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em;
+    display:inline-block; pointer-events:none;
+  }
+
+  .figure-bar {
+    position:absolute; height:24px; border-radius:3px; border:none; cursor:pointer;
+    display:flex; align-items:center; padding:0 6px; overflow:hidden; white-space:nowrap;
+    font-family:'Source Sans Pro', sans-serif; font-size:0.72rem; color:rgba(255,255,255,0.92);
+    font-weight:600; letter-spacing:0.02em; z-index:2;
+    transition:filter 0.15s, box-shadow 0.15s, opacity 0.3s;
+  }
+  .figure-bar:hover { filter:brightness(1.25); z-index:5; box-shadow:0 0 0 1px rgba(255,255,255,0.4), 0 4px 12px rgba(0,0,0,0.4); }
+  .figure-bar.active { filter:brightness(1.3); box-shadow:0 0 0 2px var(--accent), 0 4px 14px rgba(212,168,83,0.4); z-index:6; }
+  .figure-bar.good{background:var(--good);} .figure-bar.bad{background:var(--bad);}
+  .figure-bar.mixed{background:var(--mixed); color:rgba(0,0,0,0.8);} .figure-bar.brief{background:var(--brief);}
+  .figure-bar.narrow { padding:0 1px; font-size:0; z-index:3; }
+  .figure-bar.prophet { background:linear-gradient(90deg, var(--accent), #b08838); color:rgba(0,0,0,0.85); font-weight:700; height:22px; }
+  .figure-bar.prophet.debated {
+    background:repeating-linear-gradient(45deg, var(--accent), var(--accent) 4px, #b08838 4px, #b08838 8px);
+  }
+  .figure-bar.ghost {
+    background:rgba(212,168,83,0.07); border:1px dashed var(--accent); color:var(--accent);
+    font-style:italic; font-weight:400;
+  }
+
+  .empire-band { position:relative; height:26px; background:var(--surface-2); }
+  .empire-block {
+    position:absolute; top:2px; height:22px; border-radius:2px; border:none; opacity:0.78;
+    display:flex; align-items:center; padding:0 8px; overflow:hidden; white-space:nowrap;
+    font-family:'Source Sans Pro', sans-serif; font-size:0.7rem; color:rgba(255,255,255,0.95);
+    font-weight:600; letter-spacing:0.04em; cursor:pointer; transition:opacity 0.3s; z-index:2;
+  }
+  .empire-block:hover, .empire-block:focus-visible { opacity:1; }
+  .empire-block.narrow { padding:0; font-size:0; }
+  .empire-egypt{background:var(--egypt); color:rgba(0,0,0,0.8);} .empire-aram{background:var(--aram);}
+  .empire-assyria{background:var(--assyria);} .empire-babylon{background:var(--babylon);} .empire-persia{background:var(--persia);}
+
+  .events-lines { position:absolute; top:0; bottom:0; left:0; right:0; pointer-events:none; z-index:1; }
+  .event-line { position:absolute; top:0; bottom:0; width:0; border-left:1px dashed var(--event-line); transition:opacity 0.3s; }
+  .event-line.major { border-left:1px solid var(--event-line-strong); }
+
+  /* Transition guides (graft from candidate B) */
+  .tguide {
+    position:absolute; top:0; bottom:0; width:0;
+    border-left:1px dashed rgba(212,168,83,0.42); pointer-events:none; z-index:1;
+    transition:opacity 0.3s;
+  }
+  .guides-rail { position:relative; height:26px; background:rgba(212,168,83,0.03); }
+  .tguide-label {
+    position:absolute; transform:translateX(-50%); font-size:0.6rem; color:var(--accent);
+    opacity:0.75; white-space:nowrap; letter-spacing:0.04em; pointer-events:none;
+    font-variant-numeric:tabular-nums; transition:opacity 0.3s;
+  }
+  .tguide-label.row1 { top:1px; }
+  .tguide-label.row2 { top:13px; }
+
+  .snapshot-cursor {
+    position:absolute; top:0; bottom:0; width:1px; background:var(--accent); opacity:0;
+    pointer-events:none; z-index:7; box-shadow:0 0 8px rgba(212,168,83,0.6);
+  }
+  .snapshot-cursor.visible { opacity:1; }
+
+  /* Pins (graft from candidate D) */
+  .pins-overlay { position:absolute; top:0; bottom:0; left:0; right:0; pointer-events:none; z-index:9; }
+  .pin-marker { position:absolute; top:0; bottom:0; width:0; }
+  .pin-line { position:absolute; top:0; bottom:0; left:-1px; width:2px; }
+  .pin-marker.p1 .pin-line { background:var(--pin1); box-shadow:0 0 7px rgba(212,168,83,0.6); }
+  .pin-marker.p2 .pin-line { background:var(--pin2); box-shadow:0 0 7px rgba(185,191,200,0.5); }
+  .pin-flag {
+    position:absolute; top:2px; left:2px; font-size:0.62rem; font-weight:700;
+    padding:2px 7px; border-radius:9px; white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  .pin-marker.flip .pin-flag { left:auto; right:2px; }
+  .pin-marker.p1 .pin-flag { background:var(--pin1); color:#14110a; }
+  .pin-marker.p2 .pin-flag { background:var(--pin2); color:#14110a; }
+
+  .chart-hint { font-size:0.74rem; color:var(--text-dim); text-align:center; margin-top:8px; line-height:1.5; }
+  .chart-hint strong { color:var(--text-muted); font-weight:600; }
+
+  .pattern-strip {
+    display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+    background:rgba(212,168,83,0.06); border:1px solid var(--border); border-radius:8px;
+    padding:10px 14px; margin-top:12px; font-size:0.82rem; color:var(--text-muted);
+  }
+  .pattern-strip .ps-label { font-style:italic; }
+  .pattern-strip .ps-label strong { color:var(--accent); font-style:normal; font-weight:600; }
+  .pattern-strip button {
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    font-family:'Source Sans Pro', sans-serif; font-size:0.76rem; padding:8px 12px;
+    border-radius:14px; cursor:pointer; min-height:38px; transition:all 0.15s ease;
+  }
+  .pattern-strip button:hover { border-color:var(--accent); color:var(--accent); }
+
+  .detail-panel {
+    margin-top:14px; background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:20px 24px; min-height:120px;
+  }
+  .detail-panel.empty {
+    display:flex; align-items:center; justify-content:center; color:var(--text-dim);
+    font-size:0.88rem; font-style:italic; text-align:center;
+  }
+  .detail-header {
+    display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+    margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);
+  }
+  .detail-title { font-family:'Cormorant Garamond', serif; font-size:1.45rem; font-weight:700; }
+  .detail-meta { font-size:0.84rem; color:var(--text-muted); }
+  .detail-meta .tag {
+    display:inline-block; background:var(--surface-2); padding:2px 9px; border-radius:12px;
+    font-size:0.7rem; margin-right:4px; text-transform:uppercase; letter-spacing:0.06em;
+  }
+  .detail-body { font-size:0.9rem; color:var(--text-muted); line-height:1.65; }
+  .detail-body strong { color:var(--text); font-weight:600; }
+  .detail-note {
+    margin-top:10px; font-size:0.8rem; color:var(--text-muted); line-height:1.55;
+    background:rgba(212,168,83,0.06); border-left:3px solid var(--accent);
+    padding:8px 12px; border-radius:0 4px 4px 0;
+  }
+  .event-callout {
+    background:rgba(212,168,83,0.08); border-left:3px solid var(--accent);
+    padding:10px 14px; margin-bottom:14px; border-radius:0 4px 4px 0;
+  }
+  .event-callout h5 { font-family:'Cormorant Garamond', serif; font-weight:700; color:var(--accent); font-size:1rem; margin-bottom:4px; }
+  .event-callout p { font-size:0.84rem; color:var(--text-muted); line-height:1.5; }
+
+  .snapshot-panel { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px; }
+  .snapshot-col h4 {
+    font-family:'Cormorant Garamond', serif; font-size:0.78rem; font-weight:600; color:var(--accent);
+    text-transform:uppercase; letter-spacing:0.12em; margin-bottom:8px; padding-bottom:4px;
+    border-bottom:1px solid var(--border);
+  }
+  .snapshot-figure { font-size:0.85rem; color:var(--text); margin-bottom:4px; line-height:1.4; }
+  .snapshot-figure .role { color:var(--text-muted); font-size:0.78rem; margin-left:4px; }
+  .snapshot-empty { font-size:0.8rem; color:var(--text-dim); font-style:italic; line-height:1.45; }
+  .voices-note { margin-top:8px; font-size:0.8rem; color:var(--accent); font-style:italic; }
+  .empire-now { font-size:0.84rem; color:var(--text-muted); margin-top:14px; }
+  .empire-now strong { color:var(--text); }
+
+  /* ---------- PIN-AND-COMPARE BENCH (graft from candidate D) ---------- */
+  .bench {
+    margin-top:14px; background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:16px 20px;
+  }
+  .bench-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .bench-title { font-family:'Cormorant Garamond', serif; font-size:1.12rem; font-weight:700; }
+  .bench-title span { color:var(--accent); }
+  .pin-chip {
+    font-size:0.74rem; border:1px solid var(--border); color:var(--text-dim);
+    border-radius:12px; padding:4px 10px; font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .pin-chip.set1 { border-color:var(--pin1); color:var(--pin1); }
+  .pin-chip.set2 { border-color:var(--pin2); color:var(--pin2); }
+  .bench-ctl {
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text-muted);
+    font-size:0.74rem; padding:7px 13px; border-radius:13px; cursor:pointer; min-height:36px;
+  }
+  .bench-ctl:hover:not(:disabled) { border-color:var(--accent); color:var(--text); }
+  .bench-ctl:disabled { opacity:0.35; cursor:default; }
+  .bench-empty { font-size:0.82rem; color:var(--text-dim); font-style:italic; line-height:1.6; text-align:center; padding:8px 6px; }
+  .bench-empty strong { color:var(--text-muted); font-style:normal; }
+  .bench-hook { color:var(--accent); font-style:italic; }
+  .cmp-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .cmp-col { background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:12px 15px; }
+  .cmp-year {
+    font-family:'Cormorant Garamond', serif; font-size:1.3rem; font-weight:700;
+    display:flex; align-items:center; gap:8px; margin-bottom:8px; font-variant-numeric:tabular-nums;
+  }
+  .pin-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+  .pin-dot.d1 { background:var(--pin1); }
+  .pin-dot.d2 { background:var(--pin2); }
+  .cmp-col h4 {
+    font-family:'Cormorant Garamond', serif; font-size:0.7rem; font-weight:600; color:var(--accent);
+    text-transform:uppercase; letter-spacing:0.12em; margin:10px 0 5px; padding-bottom:3px;
+    border-bottom:1px solid var(--border);
+  }
+  .cmp-col h4:first-of-type { margin-top:0; }
+  .cs-row { font-size:0.82rem; color:var(--text); margin-bottom:3px; line-height:1.45; }
+  .cs-row .cs-dates { color:var(--text-dim); font-size:0.74rem; margin-left:5px; font-variant-numeric:tabular-nums; }
+  .cs-row .cs-aud { color:var(--text-muted); font-size:0.76rem; margin-left:5px; }
+  .cs-empty { font-size:0.76rem; color:var(--text-dim); font-style:italic; line-height:1.45; }
+  .qdot { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; }
+  .q-good{background:var(--good);} .q-bad{background:var(--bad);} .q-mixed{background:var(--mixed);}
+  .q-brief{background:var(--brief);} .q-prophet{background:linear-gradient(135deg, var(--accent), #b08838); border-radius:50%;}
+  .emp-chip {
+    display:inline-block; font-size:0.72rem; font-weight:600; color:rgba(255,255,255,0.95);
+    border-radius:10px; padding:3px 9px; margin:2px 4px 2px 0;
+  }
+  .emp-chip.empire-egypt { color:rgba(0,0,0,0.8); }
+  .cmp-event { font-size:0.78rem; color:var(--text-muted); line-height:1.5; }
+  .cmp-event strong { color:var(--text); }
+  .cmp-footer {
+    margin-top:12px; padding-top:10px; border-top:1px solid var(--border);
+    font-size:0.8rem; color:var(--text-muted); line-height:1.55;
+  }
+  .cmp-footer strong { color:var(--accent); }
+
+  /* ---------- NT BRIDGE TAIL ---------- */
+  .bridge-zone {
+    position:absolute; top:0; bottom:0; background:rgba(10,12,15,0.55);
+    border-left:1px dashed rgba(212,168,83,0.35); padding:4px 8px 4px 10px;
+    transition:opacity 0.3s; z-index:3;
+  }
+  .bridge-head {
+    font-family:'Cormorant Garamond', serif; font-size:0.78rem; font-weight:600; color:var(--accent);
+    letter-spacing:0.06em; opacity:0.85; line-height:1.2; margin-bottom:1px;
+  }
+  .bridge-sub { font-size:0.6rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:5px; }
+  .bridge-chip {
+    display:flex; align-items:center; gap:7px; width:100%; text-align:left;
+    background:rgba(34,38,46,0.7); border:1px solid var(--border); border-radius:5px;
+    color:var(--text-muted); font-family:'Source Sans Pro', sans-serif; font-size:0.68rem;
+    padding:4px 8px; margin-bottom:4px; cursor:pointer; min-height:30px; line-height:1.25;
+    transition:border-color 0.15s, color 0.15s;
+  }
+  .bridge-chip:hover, .bridge-chip:focus-visible { border-color:var(--accent); color:var(--text); }
+  .bridge-chip .by { color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+  /* ---------- WALK (graft from candidate C) ---------- */
+  body.touring .figure-bar, body.touring .empire-block,
+  body.touring .event-pin, body.touring .event-line { opacity:0.12; }
+  body.touring .tguide, body.touring .tguide-label { opacity:0.3; }
+  body.touring .bridge-zone { opacity:0.15; }
+  body.touring .figure-bar.tour-focus {
+    opacity:1; box-shadow:0 0 0 2px rgba(255,255,255,0.85), 0 0 16px rgba(255,255,255,0.25); z-index:6;
+  }
+  body.touring .empire-block.tour-focus { opacity:1; box-shadow:0 0 0 1px rgba(255,255,255,0.5); }
+  body.touring .event-pin.tour-focus { opacity:1; }
+  body.touring .event-pin.tour-focus::after { transform:scale(1.35); background:var(--accent); }
+  body.touring .event-line.tour-focus { opacity:1; border-left-color:var(--accent); box-shadow:0 0 10px rgba(212,168,83,0.5); }
+  body.touring .tguide.tour-focus { opacity:1; border-left-color:var(--accent); box-shadow:0 0 10px rgba(212,168,83,0.5); }
+  body.touring .tguide-label.tour-focus { opacity:1; color:var(--accent); font-weight:700; }
+  body.touring .bridge-zone.tour-focus { opacity:1; border-left-color:var(--accent); box-shadow:inset 0 0 22px rgba(212,168,83,0.12); }
+
+  .tour-card {
+    display:none; margin-top:14px; background:var(--surface); border:1px solid var(--accent);
+    border-radius:8px; padding:18px 22px; box-shadow:0 0 24px rgba(212,168,83,0.12);
+  }
+  .tour-card.active { display:block; }
+  .tour-step-label { font-size:0.7rem; color:var(--accent); text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px; }
+  .tour-title { font-family:'Cormorant Garamond', serif; font-size:1.42rem; font-weight:700; margin-bottom:12px; line-height:1.2; }
+  .tour-title .ty { color:var(--accent); margin-right:8px; font-variant-numeric:tabular-nums; }
+  .tour-row { display:grid; grid-template-columns:76px 1fr; gap:10px; margin-bottom:9px; }
+  .tour-k {
+    font-family:'Cormorant Garamond', serif; font-size:0.72rem; font-weight:600;
+    color:var(--accent); text-transform:uppercase; letter-spacing:0.12em; padding-top:3px;
+  }
+  .tour-v { font-size:0.9rem; color:var(--text-muted); line-height:1.6; }
+  .tour-v strong { color:var(--text); font-weight:600; }
+  .tour-v em { color:var(--accent); font-style:normal; font-weight:600; }
+  .tour-counsel {
+    margin:12px 0 14px; padding:8px 0 8px 14px; border-left:3px solid var(--accent);
+    font-family:'Cormorant Garamond', serif; font-style:italic; font-size:1rem;
+    color:var(--text); line-height:1.55;
+  }
+  .tour-counsel .ck {
+    display:block; font-family:'Source Sans Pro', sans-serif; font-style:normal;
+    font-size:0.68rem; font-weight:600; color:var(--text-dim); text-transform:uppercase;
+    letter-spacing:0.12em; margin-bottom:3px;
+  }
+  .tour-nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .tour-nav .tnav-btn {
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    font-family:'Source Sans Pro', sans-serif; font-size:0.84rem; padding:10px 18px;
+    border-radius:18px; cursor:pointer; min-height:44px; transition:border-color 0.15s, color 0.15s;
+  }
+  .tour-nav .tnav-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  .tour-nav .tnav-btn:disabled { opacity:0.35; cursor:default; }
+  .tour-skip { margin-left:auto; background:none; border:none; color:var(--text-muted);
+    font-size:0.78rem; cursor:pointer; text-decoration:underline; text-underline-offset:3px;
+    padding:10px 6px; min-height:44px; font-family:'Source Sans Pro', sans-serif; }
+  .tour-skip:hover { color:var(--accent); }
+  .tour-dots { display:flex; gap:4px; flex-wrap:wrap; }
+  .tour-dot {
+    width:16px; height:16px; border-radius:50%; background:none; border:none; cursor:pointer;
+    padding:0; position:relative;
+  }
+  .tour-dot::after {
+    content:''; display:block; width:7px; height:7px; border-radius:50%;
+    background:var(--border); margin:0 auto; transition:background 0.2s;
+  }
+  .tour-dot.done::after { background:var(--accent); opacity:0.45; }
+  .tour-dot.now::after { background:var(--accent); }
+  .tour-hint { font-size:0.7rem; color:var(--text-dim); margin-top:8px; }
+
+  /* ---------- CHALLENGE MODES ---------- */
+  .cards-intro { text-align:center; font-size:0.88rem; color:var(--text-muted); max-width:680px; margin:0 auto 16px; line-height:1.6; }
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(168px, 1fr)); gap:10px; }
+  .pick-card {
+    text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:14px 16px; cursor:pointer; color:var(--text); font-family:'Source Sans Pro', sans-serif;
+    transition:border-color 0.15s, background 0.15s; min-height:44px; position:relative;
+  }
+  .pick-card:hover { border-color:var(--accent); background:var(--surface-2); }
+  .pick-card .yr { font-family:'Cormorant Garamond', serif; font-size:1.55rem; font-weight:700; color:var(--accent); line-height:1.1; }
+  .pick-card .place { font-size:0.78rem; color:var(--text); font-weight:600; margin-top:2px; letter-spacing:0.03em; }
+  .pick-card .tease { font-size:0.76rem; color:var(--text-muted); margin-top:5px; line-height:1.45; font-style:italic; }
+  .pick-card .badge {
+    position:absolute; top:10px; right:10px; background:linear-gradient(160deg, #d4a853, #b08838);
+    color:#14110a; font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em;
+    padding:3px 8px; border-radius:10px;
+  }
+  .pick-card .qdot { vertical-align:baseline; }
+
+  .stage { display:none; }
+  .stage-top { display:flex; justify-content:flex-start; margin-bottom:12px; }
+  .back-btn {
+    background:var(--surface); border:1px solid var(--border); color:var(--text-muted);
+    font-size:0.78rem; padding:8px 14px; border-radius:14px; cursor:pointer; min-height:40px;
+  }
+  .back-btn:hover { border-color:var(--accent); color:var(--text); }
+  .scene {
+    background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent);
+    border-radius:8px; padding:16px 20px; margin-bottom:14px;
+  }
+  .scene .scene-head { font-family:'Cormorant Garamond', serif; font-size:1.3rem; font-weight:700; color:var(--accent); margin-bottom:6px; }
+  .scene p { font-size:0.9rem; color:var(--text-muted); line-height:1.6; }
+  .scene p strong { color:var(--text); }
+
+  .slot-groups { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:14px; }
+  .slot-group { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+  .slot-group h4 {
+    font-family:'Cormorant Garamond', serif; font-size:0.76rem; font-weight:600; color:var(--accent);
+    text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;
+    display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  }
+  .slot-group h4 .need { font-family:'Source Sans Pro', sans-serif; color:var(--text-dim); font-size:0.7rem; text-transform:none; letter-spacing:0.02em; white-space:nowrap; }
+  .slots { display:flex; flex-direction:column; gap:6px; }
+  .slot-empty {
+    border:1px dashed var(--border); border-radius:18px; min-height:40px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim); font-size:0.78rem; font-style:italic;
+  }
+  .slot-chip {
+    background:var(--surface-2); border:1px solid var(--accent); border-radius:18px; min-height:40px;
+    color:var(--text); font-size:0.84rem; font-weight:600; cursor:pointer; padding:6px 12px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left;
+  }
+  .slot-chip .x { color:var(--text-dim); font-weight:400; font-size:0.95rem; }
+  .slot-chip:hover .x { color:var(--bad); }
+
+  .tray-label { font-size:0.8rem; color:var(--text-muted); margin-bottom:8px; }
+  .tray { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+  .chip {
+    display:inline-flex; align-items:center; gap:8px; background:var(--surface-2);
+    border:1px solid var(--border); border-radius:22px; padding:8px 14px; min-height:44px;
+    color:var(--text); cursor:pointer; font-family:'Source Sans Pro', sans-serif; font-size:0.85rem;
+    transition:border-color 0.15s, background 0.15s;
+  }
+  .chip:hover { border-color:var(--accent); }
+  .chip .cat {
+    font-size:0.6rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim);
+    border:1px solid var(--border); padding:2px 7px; border-radius:9px; white-space:nowrap;
+  }
+  .status-line { min-height:1.4em; font-size:0.78rem; color:var(--mixed); font-style:italic; margin-bottom:8px; }
+
+  .stage-controls { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .reveal-btn {
+    background:linear-gradient(160deg, #d4a853, #b08838); border:none; color:#14110a;
+    font-family:'Source Sans Pro', sans-serif; font-weight:700; font-size:0.82rem;
+    letter-spacing:0.08em; text-transform:uppercase; padding:10px 20px; border-radius:18px;
+    cursor:pointer; min-height:44px; transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .reveal-btn:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(212,168,83,0.35); }
+  .ghost-btn {
+    background:var(--surface); border:1px solid var(--border); color:var(--text-muted);
+    font-size:0.8rem; padding:10px 16px; border-radius:18px; cursor:pointer; min-height:44px;
+  }
+  .ghost-btn:hover { border-color:var(--accent); color:var(--text); }
+
+  .res { font-size:0.83rem; padding:7px 10px; border-radius:6px; line-height:1.5; color:var(--text); }
+  .res + .res { margin-top:6px; }
+  .res .why { color:var(--text-muted); }
+  .res.ok { background:rgba(58,138,92,0.12); border-left:3px solid var(--good); }
+  .res.no { background:rgba(181,68,45,0.12); border-left:3px solid var(--bad); }
+  .res.no .nm { text-decoration:line-through; }
+  .res.miss { background:rgba(198,159,60,0.10); border-left:3px solid var(--mixed); }
+  .res.dim { background:transparent; border-left:3px solid var(--border); color:var(--text-muted); }
+
+  .results { display:none; }
+  .results .full-picture {
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:18px 22px; margin-bottom:14px;
+  }
+  .results h3 {
+    font-family:'Cormorant Garamond', serif; font-size:1.15rem; font-weight:600;
+    color:var(--accent); margin-bottom:10px;
+  }
+  .reflection {
+    font-family:'Cormorant Garamond', serif; font-size:1.02rem; font-style:italic;
+    color:var(--text-muted); line-height:1.6; border-left:3px solid var(--accent);
+    padding:10px 16px; margin-bottom:14px; background:rgba(212,168,83,0.05); border-radius:0 6px 6px 0;
+  }
+  .reflection strong { color:var(--accent); font-style:normal; }
+  .leftout { margin-bottom:14px; }
+  .leftout h3 { font-size:1rem; }
+
+  /* ---------- PEDAGOGY + TEXT VERSION ---------- */
+  .pedagogy-note { margin-top:32px; padding:22px 26px; background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+  .pedagogy-note h3 { font-family:'Cormorant Garamond', serif; font-size:1.1rem; font-weight:600; color:var(--accent); margin-bottom:10px; }
+  .pedagogy-note p { font-size:0.88rem; color:var(--text-muted); line-height:1.7; }
+  .pedagogy-note p + p { margin-top:10px; }
+  .pedagogy-note p strong { color:var(--text); font-weight:600; }
+  .pedagogy-note p em { color:var(--accent); font-style:normal; font-weight:600; }
+  .pedagogy-note .clo-line { font-size:0.78rem; color:var(--text-dim); border-top:1px solid var(--border); padding-top:10px; margin-top:14px; }
+
+  .text-version {
+    margin-top:18px; background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:14px 20px;
+  }
+  .text-version summary {
+    cursor:pointer; font-family:'Cormorant Garamond', serif; font-size:1rem; font-weight:600;
+    color:var(--accent); letter-spacing:0.02em;
+  }
+  .text-version h3 {
+    font-family:'Cormorant Garamond', serif; font-size:1rem; font-weight:600; color:var(--accent);
+    margin:16px 0 6px;
+  }
+  .text-version ul, .text-version ol { margin:0 0 6px 22px; }
+  .text-version li { font-size:0.82rem; color:var(--text-muted); line-height:1.6; margin-bottom:4px; }
+  .text-version li strong { color:var(--text); font-weight:600; }
+  .text-version p { font-size:0.82rem; color:var(--text-muted); line-height:1.6; margin-top:6px; }
+
+  .sources { font-size:0.72rem; color:var(--text-dim); line-height:1.6; margin-top:14px; text-align:center; }
+  .sources em { font-style:italic; }
+
+  .tooltip {
+    display:none; position:fixed; background:#1e2128; border:1px solid var(--border);
+    border-radius:8px; padding:12px 16px; max-width:300px; z-index:1000;
+    box-shadow:0 8px 32px rgba(0,0,0,0.6); pointer-events:none; font-size:0.82rem;
+  }
+  .tooltip.visible { display:block; }
+  .tooltip-title { font-family:'Cormorant Garamond', serif; font-size:1.05rem; font-weight:700; margin-bottom:2px; color:var(--text); }
+  .tooltip-dates { font-size:0.72rem; color:var(--text-muted); font-variant-numeric:tabular-nums; margin-bottom:6px; letter-spacing:0.04em; }
+  .tooltip-fact { color:var(--text-muted); line-height:1.5; font-size:0.8rem; }
+
+  @media (max-width: 800px) {
+    .container { padding:24px 12px 40px; }
+    .legend { font-size:0.7rem; gap:10px; }
+    .legend-section + .legend-section { padding-left:10px; }
+    .snapshot-panel { grid-template-columns:1fr; }
+    .pedagogy-note { padding:16px 18px; }
+    .tour-card { padding:16px 16px; }
+    .tour-row { grid-template-columns:64px 1fr; gap:8px; }
+    .expand-btn { position:static; display:block; margin:0 auto 10px; }
+  }
+  @media (max-width: 640px) {
+    .cmp-grid { grid-template-columns:1fr; }
+    .tour-row { grid-template-columns:1fr; gap:2px; }
+    .tooltip { display:none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration:0.01ms !important; animation:none !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <button class="expand-btn" id="expandBtn" type="button" aria-label="Expand to fullscreen">&#x26F6; Expand</button>
+  <header>
+    <h1>Concurrent <span>Voices</span> — Kings, Prophets, and Empires</h1>
+    <p class="subtitle"><em>"Son of man, I have made you a watchman" (Ezekiel 33:7).</em> Every prophet preached to a particular king, under a particular empire, in a particular year — and to each other. <strong style="color:var(--text)">Walk</strong> the twelve stops, <strong style="color:var(--text)">Explore</strong> the chart freely (pin two years to set them side by side), <strong style="color:var(--text)">Stand in a Year</strong> and name who is there before you look, or <strong style="color:var(--text)">Brief a King</strong> with the report a court prophet would carry.</p>
+    <span class="v2tag">v2 &middot; The Watchman's Post</span>
+  </header>
+
+  <div class="mode-bar" role="group" aria-label="View mode">
+    <button class="mode-btn" data-mode="walk" type="button">Walk</button>
+    <button class="mode-btn" data-mode="explore" type="button">Explore</button>
+    <button class="mode-btn" data-mode="stand" type="button">Stand in the Year</button>
+    <button class="mode-btn" data-mode="brief" type="button">Brief the King</button>
+  </div>
+
+  <div class="aha-banner" id="ahaBanner" aria-live="polite"></div>
+
+  <!-- ========== WALK + EXPLORE (shared chart) ========== -->
+  <section id="exploreSection">
+    <div class="jump-bar" id="jumpBar">
+      <button class="jump-btn" data-year="931" type="button"><span class="yr">931</span>Kingdom Divides</button>
+      <button class="jump-btn" data-year="753" type="button"><span class="yr">753</span>Amos &amp; Hosea overlap</button>
+      <button class="jump-btn" data-year="722" type="button"><span class="yr">722</span>Samaria Falls</button>
+      <button class="jump-btn" data-year="701" type="button"><span class="yr">701</span>Sennacherib's Siege</button>
+      <button class="jump-btn" data-year="605" type="button"><span class="yr">605</span>Carchemish</button>
+      <button class="jump-btn" data-year="586" type="button"><span class="yr">586</span>Jerusalem Falls</button>
+      <button class="jump-btn" data-year="538" type="button"><span class="yr">538</span>Cyrus's Decree</button>
+    </div>
+
+    <div class="legend">
+      <div class="legend-section">
+        <span class="legend-label">Reign:</span>
+        <div class="legend-item"><div class="legend-swatch sw-good"></div>Good</div>
+        <div class="legend-item"><div class="legend-swatch sw-bad"></div>Evil</div>
+        <div class="legend-item"><div class="legend-swatch sw-mixed"></div>Mixed</div>
+        <div class="legend-item"><div class="legend-swatch sw-brief"></div>Brief / usurper</div>
+      </div>
+      <div class="legend-section">
+        <span class="legend-label">Prophets:</span>
+        <div class="legend-item"><div class="legend-swatch sw-prophet"></div>Dated</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 3px,#b08838 3px,#b08838 6px)"></div>Date debated</div>
+        <div class="legend-item"><div class="legend-swatch sw-ghost"></div>Alt. conservative dating</div>
+      </div>
+    </div>
+
+    <div class="timeline-shell">
+      <div class="timeline-scroll" id="timelineScroll">
+        <div class="timeline" id="timeline" tabindex="0" role="group"
+             aria-label="Timeline chart, 940 BC to AD 30. With the chart focused: Left and Right arrow keys step the focused year by one, Shift plus arrow by ten, Enter opens that year's snapshot and drops a comparison pin.">
+          <div class="year-axis" id="yearAxis"></div>
+          <div class="events-rail" id="eventsRail"></div>
+          <div class="tracks-wrap" id="tracksWrap">
+            <div class="track north" id="trackNorth"><span class="track-label">Israel — North</span></div>
+            <div class="track south" id="trackSouth"><span class="track-label">Judah — South</span></div>
+            <div class="track prophets" id="trackProphets"><span class="track-label">Writing Prophets</span></div>
+            <div class="empire-band" id="empireBand"></div>
+            <div class="guides-rail" id="guidesRail"></div>
+            <div class="events-lines" id="eventsLines"></div>
+            <div class="pins-overlay" id="pinsOverlay"></div>
+            <div class="snapshot-cursor" id="snapshotCursor"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="sr-only" id="srYear" aria-live="polite"></span>
+
+    <div class="tour-card" id="tourCard" aria-live="polite">
+      <div class="tour-step-label" id="tourStepLabel"></div>
+      <div class="tour-title" id="tourTitle"></div>
+      <div class="tour-row"><span class="tour-k">Who</span><div class="tour-v" id="tourWho"></div></div>
+      <div class="tour-row"><span class="tour-k">What</span><div class="tour-v" id="tourWhat"></div></div>
+      <div class="tour-row"><span class="tour-k">So what</span><div class="tour-v" id="tourSo"></div></div>
+      <div class="tour-counsel" id="tourCounsel"></div>
+      <div class="tour-nav">
+        <button class="tnav-btn" id="tourPrev" type="button">&#8592; Back</button>
+        <button class="tnav-btn" id="tourNext" type="button">Next &#8594;</button>
+        <div class="tour-dots" id="tourDots" role="group" aria-label="Walk progress"></div>
+        <button class="tour-skip" id="tourSkip" type="button">Skip the walk — explore freely</button>
+      </div>
+      <div class="tour-hint">Arrow keys move between stops &middot; Esc exits to Explore &middot; tapping anything on the chart also exits into free exploration</div>
+    </div>
+
+    <div id="exploreTools">
+      <p class="chart-hint" id="chartHint">Tap any king, prophet, empire, or event pin for its entry. Tap any <strong>open spot</strong> for that year's snapshot — your tap also drops the gold flag &#9312;; a second tap drops the silver flag &#9313; and sets the two years side by side on the bench below.</p>
+
+      <div class="pattern-strip">
+        <span class="ps-label">The watchman's pattern — <strong>prophets cluster where the empire band changes color</strong>. Stand inside the transitions:</span>
+        <button data-year="735" type="button">735 &middot; Assyria rising</button>
+        <button data-year="612" type="button">612 &middot; Babylon rising</button>
+        <button data-year="586" type="button">586 &middot; Babylon's hammer falls</button>
+        <button data-year="520" type="button">520 &middot; Persia's rebuild</button>
+      </div>
+
+      <div class="detail-panel empty" id="exploreDetail" aria-live="polite">
+        Tap any king, prophet, empire, or event pin for its entry — or tap any open spot on the chart for that year's snapshot.
+      </div>
+
+      <div class="bench" id="benchPanel">
+        <div class="bench-head">
+          <div class="bench-title">Pin-and-<span>compare</span> bench</div>
+          <span class="pin-chip" id="pinChip1">&#9312; —</span>
+          <span class="pin-chip" id="pinChip2">&#9313; —</span>
+          <button class="bench-ctl" id="benchSwap" type="button" disabled>Swap</button>
+          <button class="bench-ctl" id="benchClear" type="button" disabled>Clear pins</button>
+        </div>
+        <div id="benchBody" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== STAND IN THE YEAR ========== -->
+  <section id="standSection" style="display:none">
+    <p class="cards-intro">The watchman's discipline: before you look at the chart, say what hour it is. Choose a year. Assemble the snapshot from memory. Then reveal — and see how the moment actually stood.</p>
+    <div class="cards-grid" id="standCards"></div>
+    <div class="stage" id="standStage">
+      <div class="stage-top"><button class="back-btn" id="standBack" type="button">&larr; All years</button></div>
+      <div class="scene" id="standScene"></div>
+      <div class="slot-groups" id="standGroups"></div>
+      <div id="standTrayWrap">
+        <div class="tray-label">Tap a name to place it in its group; tap a placed name to send it back.</div>
+        <div class="tray" id="standTray"></div>
+      </div>
+      <div class="status-line" id="standStatus" aria-live="polite"></div>
+      <div class="stage-controls" id="standControls">
+        <button class="reveal-btn" id="standReveal" type="button">Reveal the year</button>
+        <button class="ghost-btn" id="standClear" type="button">Clear</button>
+      </div>
+      <div class="results" id="standResults" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ========== BRIEF THE KING ========== -->
+  <section id="briefSection" style="display:none">
+    <p class="cards-intro">Every prophet who walked into a throne room carried a briefing: which voices God had already sent, which empire stood at the door, what was about to fall. Choose a king and assemble his.</p>
+    <div class="cards-grid" id="briefCards"></div>
+    <div class="stage" id="briefStage">
+      <div class="stage-top"><button class="back-btn" id="briefBack" type="button">&larr; All kings</button></div>
+      <div class="scene" id="briefScene"></div>
+      <div class="slot-groups" id="briefGroups"></div>
+      <div id="briefTrayWrap">
+        <div class="tray-label">Tap a name to place it in its group; tap a placed name to send it back.</div>
+        <div class="tray" id="briefTray"></div>
+      </div>
+      <div class="status-line" id="briefStatus" aria-live="polite"></div>
+      <div class="stage-controls" id="briefControls">
+        <button class="reveal-btn" id="briefReveal" type="button">Deliver the briefing</button>
+        <button class="ghost-btn" id="briefClear" type="button">Clear</button>
+      </div>
+      <div class="results" id="briefResults" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="pedagogy-note">
+    <h3>The Watchman's Bridge</h3>
+    <p>"Son of man, I have made you a watchman for the house of Israel; whenever you hear a word from my mouth, you shall give them warning from me" (Ezek 33:7). God restates that commission in the very chapter where a fugitive arrives gasping, <strong>"The city has fallen"</strong> (Ezek 33:21). The watchman's job description is the prophets' job description: see clearly what hour it is, and say so.</p>
+    <p>The prophets were not predicting the future. They were pastoring through catastrophe. Jeremiah preached for forty years inside a slow-motion collapse and watched the city fall. Habakkuk wrestled God to the ground because the wrong people kept winning. Daniel built a theology of God's sovereignty over empires while being personally deported as a child. Lamentations is not a poetry exercise; it is what Jeremiah said the year the temple burned. <em>The Old Testament prophets are the church's first crisis counselors. When you sit with a counselee in the worst week of their life, you are doing what these voices were doing — speaking God's word into a moment when the world is ending.</em></p>
+    <p>And the watchmen all see past the rubble. Micah names Bethlehem (Mic 5:2); Isaiah names the virgin's son and the Servant; Zechariah names the pierced one and the King on a donkey; Malachi names the messenger who prepares the way. Every voice on this chart is also pointing forward — to Christ. The dimmed tail at the chart's right edge compresses the four silent centuries between Malachi's last oracle and the manger those centuries were carrying.</p>
+    <p class="clo-line">In this course: <strong>Walk</strong> gives you the storyline in twelve stops; <strong>Explore</strong> serves reading each prophet inside his historical moment — pin the year your assigned passage was preached and describe the room; <strong>Stand in the Year</strong> builds the contextual recall that interpretation requires; <strong>Brief the King</strong> rehearses the move your teaching and counseling application assignments ask of you — standing in a moment with God's word in hand.</p>
+  </div>
+
+  <details class="text-version" id="textVersion">
+    <summary>Read this timeline as text</summary>
+    <div id="textVersionBody"></div>
+  </details>
+
+  <p class="sources">Chronology: Thiele (<em>The Mysterious Numbers of the Hebrew Kings</em>), with McFall's refinements; dates BC. Debated datings shown as alternatives within conservative scholarship.<br>
+  Where dating is debated within conservative scholarship (Obadiah, Joel), the traditional early date is drawn solid and the alternative as a dashed ghost bar — tap either for the debate. Daniel appears on the prophets track; the Hebrew canon places him among the Writings — see his entry. Year snapshots, pins, and challenges use the primary datings. The "After Malachi" tail is drawn at a compressed scale.</p>
+</div>
+
+<div class="tooltip" id="tooltip" role="presentation">
+  <div class="tooltip-title" id="ttTitle"></div>
+  <div class="tooltip-dates" id="ttDates"></div>
+  <div class="tooltip-fact" id="ttFact"></div>
+</div>
+
+<script>
+// ============================================================
+// CANONICAL DATA (data-pack.md, with the 2026-06 chronology-audit
+// corrections applied: Ahaz, Qarqar, 722, Malachi, Athaliah, 516, Hezekiah)
+// ====== DATA START ======
+const TIMELINE_START = 940;   // earliest year (BC)
+const TIMELINE_END = 400;     // latest year (BC)
+
+// NORTHERN KINGDOM (Israel) — Thiele
+const northKings = [
+  { name: "Jeroboam I",  start: 931, end: 910, quality: "bad",   fact: "Split the kingdom. Set up golden calves at Bethel and Dan to keep his people from going to Jerusalem (1 Kings 12)." },
+  { name: "Nadab",       start: 910, end: 909, quality: "bad",   fact: "Reigned 2 years. Assassinated by Baasha during a siege." },
+  { name: "Baasha",      start: 909, end: 886, quality: "bad",   fact: "Wiped out Jeroboam's house. Continued the calf worship." },
+  { name: "Elah",        start: 886, end: 885, quality: "bad",   fact: "Reigned 2 years. Killed by Zimri while drunk." },
+  { name: "Zimri",       start: 885, end: 885, quality: "brief", fact: "Reigned 7 days. Burned the palace down around himself when surrounded." },
+  { name: "Omri",        start: 885, end: 874, quality: "bad",   fact: "Built Samaria. Founded the Omride dynasty — the most internationally significant of the northern dynasties; Assyrian records call Israel 'the house of Omri' for a century." },
+  { name: "Ahab",        start: 874, end: 853, quality: "bad",   fact: "Married Jezebel of Sidon. Patron of Baal worship. Confronted by Elijah. Died at Ramoth-gilead. Fought at Qarqar against Assyria (853)." },
+  { name: "Ahaziah",     start: 853, end: 852, quality: "bad",   fact: "Reigned 2 years. Fell through a lattice and died after consulting Baal-zebub. Confronted by Elijah." },
+  { name: "Joram",       start: 852, end: 841, quality: "bad",   fact: "Son of Ahab. Killed by Jehu in his coup. End of the Omride dynasty." },
+  { name: "Jehu",        start: 841, end: 814, quality: "mixed", fact: "Anointed by Elisha to purge Ahab's house. Killed Jezebel, the Baal prophets, and the royal Judahite line of Ahaziah. But kept the golden calves. Founded a four-generation dynasty." },
+  { name: "Jehoahaz",    start: 814, end: 798, quality: "bad",   fact: "Aramean pressure reduced Israel to nothing — 'fifty horsemen, ten chariots, and ten thousand foot soldiers' (2 Kings 13:7)." },
+  { name: "Jehoash",     start: 798, end: 782, quality: "bad",   fact: "Visited Elisha on his deathbed. Recovered cities from Aram. Defeated Judah's Amaziah." },
+  { name: "Jeroboam II", start: 793, end: 753, quality: "bad",   fact: "Co-regent with Jehoash from 793. Longest northern reign. Restored Israel's borders to near-Solomonic extent. Outwardly prosperous — inwardly corrupt. Amos and Hosea preach here." },
+  { name: "Zechariah",   start: 753, end: 752, quality: "bad",   fact: "Reigned 6 months. Assassinated by Shallum — end of Jehu's dynasty." },
+  { name: "Shallum",     start: 752, end: 752, quality: "brief", fact: "Reigned 1 month. Killed by Menahem." },
+  { name: "Menahem",     start: 752, end: 742, quality: "bad",   fact: "Paid Assyria 1,000 talents of silver to keep his throne (2 Kings 15:19). Tiglath-Pileser III's vassal." },
+  { name: "Pekahiah",    start: 742, end: 740, quality: "bad",   fact: "Reigned 2 years. Killed by his captain Pekah." },
+  { name: "Pekah",       start: 740, end: 732, quality: "bad",   fact: "Anti-Assyrian coalition with Damascus. Tiglath-Pileser III deported Galilee/Transjordan in 732. Assassinated by Hoshea. (2 Kings 15:27's '20 years': Thiele — rival claim to kingship from 752 alongside Menahem/Pekahiah; effective sole rule 740–732, which is what the bar shows.)" },
+  { name: "Hoshea",      start: 732, end: 722, quality: "bad",   fact: "Last king of Israel. Rebelled against Assyria. Samaria besieged 3 years. Fell in 722 — northern kingdom ends. Population deported, foreigners resettled (origin of the Samaritans)." }
+];
+
+// SOUTHERN KINGDOM (Judah) — Thiele
+const southKings = [
+  { name: "Rehoboam",     start: 931, end: 913, quality: "mixed", fact: "Son of Solomon. Rejected the elders' counsel and broke up the kingdom (1 Kings 12). Shishak of Egypt invaded in his fifth year (925)." },
+  { name: "Abijah",       start: 913, end: 911, quality: "mixed", fact: "Reigned 3 years. Defeated Jeroboam I in battle by appealing to God (2 Chr 13)." },
+  { name: "Asa",          start: 911, end: 870, quality: "good",  fact: "Removed idols, but at the end relied on Aram against Israel and imprisoned a prophet who rebuked him." },
+  { name: "Jehoshaphat",  start: 873, end: 848, quality: "good",  fact: "Co-regent with Asa from 873. Established judges across Judah. Allied unwisely with Ahab — joined him at Ramoth-gilead, where Ahab died." },
+  { name: "Jehoram",      start: 853, end: 841, quality: "bad",   fact: "Co-regent from 853. Married Athaliah, daughter of Ahab. Killed his brothers. Edom and Libnah revolted. Died of a bowel disease (2 Chr 21)." },
+  { name: "Ahaziah",      start: 841, end: 841, quality: "bad",   fact: "Reigned 1 year. Visiting his uncle Joram of Israel when Jehu killed both kings." },
+  { name: "Athaliah",     start: 841, end: 835, quality: "brief", fact: "Daughter of Ahab (and presumably Jezebel). Killed the royal Davidic seed and seized the throne. The line of David nearly ended here — baby Joash was hidden in the temple for six years." },
+  { name: "Joash",        start: 835, end: 796, quality: "mixed", fact: "Crowned at age 7 by the priest Jehoiada. Repaired the temple. After Jehoiada died, fell into idolatry and had Jehoiada's son Zechariah stoned in the temple court (2 Chr 24)." },
+  { name: "Amaziah",      start: 796, end: 767, quality: "mixed", fact: "Defeated Edom. Then worshiped the gods of Edom (2 Chr 25). Provoked Israel and was defeated by Jehoash. Assassinated at Lachish." },
+  { name: "Uzziah",       start: 792, end: 740, quality: "good",  fact: "Also called Azariah. Long, prosperous reign. Co-regent with Amaziah from 792. Struck with leprosy for entering the temple to burn incense (2 Chr 26). Isaiah's call comes 'in the year King Uzziah died' (Isa 6:1)." },
+  { name: "Jotham",       start: 750, end: 732, quality: "good",  fact: "Co-regent with leprous Uzziah from 750. Quietly faithful. 'He did what was right in the sight of the LORD.'" },
+  { name: "Ahaz",         start: 735, end: 715, quality: "bad",   fact: "Faced the Syro-Ephraimite coalition. Refused to ask for a sign (Isa 7:12); God gave one anyway — 'the virgin shall conceive.' Bought Assyrian protection and sacrificed his own son. Closed the temple." },
+  { name: "Hezekiah",     start: 715, end: 686, quality: "good",  fact: "Reopened and cleansed the temple. Trusted YHWH against Sennacherib (701) — Isaiah's word stood. Sick to death; 15 years added. Showed Babylonian envoys his treasures — Isaiah foretold the exile (2 Kings 20). (McFall: co-regent with Ahaz from 729 — the refinement that harmonizes the 2 Kings 18 synchronisms.)" },
+  { name: "Manasseh",     start: 697, end: 642, quality: "bad",   fact: "Co-regent with Hezekiah from 697. Longest reign in either kingdom (55 years). Most wicked — burned his son, set an Asherah in the temple, shed innocent blood. Late repentance after Assyrian captivity (2 Chr 33)." },
+  { name: "Amon",         start: 642, end: 640, quality: "bad",   fact: "Reigned 2 years. Assassinated by his own servants." },
+  { name: "Josiah",       start: 640, end: 609, quality: "good",  fact: "Crowned at 8. The Book of the Law found in the temple at 26 (622). Sweeping reform: tore down high places, fulfilled prophecy against Jeroboam's altar. Killed at Megiddo by Pharaoh Necho." },
+  { name: "Jehoahaz",     start: 609, end: 609, quality: "bad",   fact: "Reigned 3 months. Deposed by Pharaoh Necho and taken to Egypt." },
+  { name: "Jehoiakim",    start: 609, end: 598, quality: "bad",   fact: "Necho's puppet, then Nebuchadnezzar's vassal. Burned Jeremiah's scroll (Jer 36). First Babylonian deportation in 605 — including Daniel." },
+  { name: "Jehoiachin",   start: 598, end: 597, quality: "bad",   fact: "Reigned 3 months. Surrendered to Nebuchadnezzar. Second deportation — 10,000 captives, including Ezekiel. Spent 37 years in prison; released to a place at the king's table." },
+  { name: "Zedekiah",     start: 597, end: 586, quality: "bad",   fact: "Nebuchadnezzar's puppet, then rebelled. Watched his sons killed at Riblah before his eyes were put out. Last king of Judah. Jerusalem destroyed; temple burned (586)." }
+];
+
+// WRITING PROPHETS
+const prophets = [
+  { name: "Obadiah",     start: 845, end: 840, altStart: 585, altEnd: 580, audience: "Edom",            anchor: "Obad 1–21",     fact: "Dating debated among conservative interpreters: early (against Edom after the Philistine-Arabian raid of Jehoram's day, 2 Chr 21) or shortly after 586 (lamenting Edom's role in Jerusalem's fall). 'The day of the LORD is near upon all the nations.'", debated: true },
+  { name: "Joel",        start: 835, end: 796, altStart: 450, altEnd: 400, audience: "Judah",           anchor: "Joel 1–3",      fact: "Dating debated among conservative interpreters: traditional 9th-century (young Joash) or post-exilic. Locust plague as type for the Day of the LORD. Quoted by Peter at Pentecost (Acts 2).", debated: true },
+  { name: "Jonah",       start: 785, end: 770, audience: "Nineveh",         anchor: "Jonah 1–4",     fact: "Ministry under Jeroboam II (2 Kings 14:25). The Assyrians repent — temporarily. A century later, Nahum announces their judgment.", debated: false },
+  { name: "Amos",        start: 760, end: 750, audience: "Israel (North)",  anchor: "Amos 1–9",      fact: "Shepherd from Tekoa in the south sent north under Jeroboam II. Indicted Israel for social injustice, religious complacency. 'Let justice roll down like waters.'", debated: false },
+  { name: "Hosea",       start: 755, end: 715, audience: "Israel (North)",  anchor: "Hos 1–14",      fact: "Preached for ~40 years through the death-throes of the northern kingdom. Married Gomer as a living parable of YHWH's covenant with unfaithful Israel.", debated: false },
+  { name: "Isaiah",      start: 740, end: 686, audience: "Judah",           anchor: "Isa 1–66",      fact: "Called 'in the year King Uzziah died' (740). Preached through Jotham, Ahaz, Hezekiah. Saw the Assyrian crisis through to Sennacherib's failed siege (701). Foretold the exile and the Servant.", debated: false },
+  { name: "Micah",       start: 735, end: 700, audience: "Judah & Israel",  anchor: "Mic 1–7",       fact: "Contemporary of Isaiah from rural Judah. Foretold both Samaria's fall (722) and Jerusalem's. Bethlehem prophecy (Mic 5:2) — quoted in Matthew 2.", debated: false },
+  { name: "Nahum",       start: 650, end: 612, audience: "Nineveh",         anchor: "Nah 1–3",       fact: "Between Thebes' fall (663) — referenced in 3:8 — and Nineveh's fall (612). The Assyrian Empire's doom. 'The LORD is slow to anger and great in power.'", debated: false },
+  { name: "Zephaniah",   start: 635, end: 625, audience: "Judah",           anchor: "Zeph 1–3",      fact: "Great-great-grandson of Hezekiah. Under Josiah, before the reform. The most concentrated 'Day of the LORD' passages in the OT.", debated: false },
+  { name: "Habakkuk",    start: 612, end: 605, audience: "Judah",           anchor: "Hab 1–3",       fact: "Between Nineveh's fall (612) and Carchemish (605). 'Why use the wicked Babylonians to judge us?' God answers: 'The just shall live by his faith' (2:4). Romans 1, Galatians 3, Hebrews 10.", debated: false },
+  { name: "Jeremiah",    start: 627, end: 585, audience: "Judah & exiles",  anchor: "Jer 1–52",      fact: "Called in Josiah's 13th year. Preached for 40+ years through the end. Wept his way through the fall of Jerusalem. Forced into Egypt afterward. The 'weeping prophet'.", debated: false },
+  { name: "Ezekiel",     start: 593, end: 571, audience: "Exiles in Babylon", anchor: "Ezek 1–48",   fact: "Deported in 597. Called by the Chebar canal (Ezek 1). Acted out parables — laid on his side 390 days. Saw the glory leave the temple, and return. The dry bones vision.", debated: false },
+  { name: "Daniel",      start: 605, end: 535, audience: "Babylonian court", anchor: "Dan 1–12",     fact: "Deported in 605 as a teenager. Served in the courts of Nebuchadnezzar, Belshazzar, Darius, Cyrus. Apocalyptic visions of the four empires and the Son of Man.", debated: false, canonNote: "Placed among the Writings (Ketuvim) in the Hebrew canon — a court official and seer rather than a commissioned preaching prophet. The Christian canon groups him with the Major Prophets." },
+  { name: "Haggai",      start: 520, end: 520, audience: "Returnees",       anchor: "Hag 1–2",       fact: "Four messages in four months in 520, all dated to the day. 'Is it time for you to live in paneled houses while my house lies in ruins?' Restarted the temple build.", debated: false },
+  { name: "Zechariah",   start: 520, end: 480, audience: "Returnees",       anchor: "Zech 1–14",     fact: "Began with Haggai in 520. Eight night visions. Foretold the Branch, the pierced one, the King on a donkey, the silver pieces, the smitten shepherd.", debated: false },
+  { name: "Malachi",     start: 460, end: 430, audience: "Post-exilic Judah", anchor: "Mal 1–4",     fact: "Around the era of Ezra and Nehemiah — classically placed during Nehemiah's absence (c. 433–430, Neh 13:6), confronting the same abuses Nehemiah fought: priestly corruption, divorce, withheld tithes. 'I have loved you,' says the LORD — but the people answer, 'How have you loved us?' Last OT prophetic voice.", debated: false }
+];
+
+// EMPIRES — windows of dominance over Israel/Judah
+const empires = [
+  { name: "Egypt (waning)", short: "Egypt",    cls: "empire-egypt",   start: 940, end: 880, note: "Background power. Shishak invades Judah and Israel in 925 (1 Kings 14). Egyptian influence wanes through the 9th c." },
+  { name: "Aram-Damascus",  short: "Aram",     cls: "empire-aram",    start: 880, end: 732, note: "Hazael's Aram is the dominant northern threat through the 9th and early 8th c. Reduced Jehoahaz of Israel to almost nothing. Ended when Tiglath-Pileser III sacked Damascus in 732." },
+  { name: "Neo-Assyrian Empire", short: "Assyria", cls: "empire-assyria", start: 745, end: 612, note: "Tiglath-Pileser III (745) begins the imperial period. Conquers Damascus (732), Samaria (722), threatens Jerusalem (701). Falls to a Median–Babylonian alliance at Nineveh (612)." },
+  { name: "Egypt (resurgent)", short: "Egypt", cls: "empire-egypt",   start: 612, end: 605, note: "Brief window where Egypt under Necho II tries to fill the post-Assyrian vacuum. Kills Josiah at Megiddo (609). Defeated by Nebuchadnezzar at Carchemish (605)." },
+  { name: "Neo-Babylonian Empire", short: "Babylon", cls: "empire-babylon", start: 605, end: 539, note: "Nebuchadnezzar deports Judah in three waves (605, 597, 586). Destroys Jerusalem and the temple. Falls to Cyrus at the writing on the wall (539, Dan 5)." },
+  { name: "Persian (Achaemenid) Empire", short: "Persia", cls: "empire-persia", start: 539, end: 400, note: "Cyrus's decree of return (538, Ezra 1). Temple rebuilt (516). Esther, Ezra, and Nehemiah all serve under Persian kings. Continues past the OT period." }
+];
+
+// EVENTS (vertical markers) — 20, in BC-descending order
+const events = [
+  { year: 931, label: "Kingdom Divided",     note: "After Solomon's death, Rehoboam refuses to lighten the labor; the ten northern tribes break away under Jeroboam I (1 Kings 12).", major: true },
+  { year: 925, label: "Shishak Invades",     note: "Pharaoh Shoshenq I invades Judah in Rehoboam's 5th year, plundering the temple treasures (1 Kings 14:25–28).", major: false },
+  { year: 853, label: "Battle of Qarqar",    note: "Ahab joins a coalition (including Damascus) against Shalmaneser III of Assyria. The Kurkh Monolith credits Ahab with 2,000 chariots and 10,000 troops — the largest chariot force in the coalition.", major: false },
+  { year: 841, label: "Jehu's Coup",         note: "Jehu kills Joram of Israel, Ahaziah of Judah, and Jezebel. Pays tribute to Shalmaneser III — depicted on the Black Obelisk bowing before the Assyrian king.", major: false },
+  { year: 760, label: "The Earthquake",      note: "The earthquake in Uzziah's reign — Amos dates his ministry 'two years before the earthquake' (Amos 1:1), and Zechariah's hearers still remember it 250 years later (Zech 14:5). Archaeology at Hazor and Gezer shows mid-8th-century destruction consistent with a major quake.", major: false },
+  { year: 745, label: "Tiglath-Pileser III", note: "Takes the Assyrian throne and inaugurates the imperial period — the rise of the great threat to both kingdoms.", major: false },
+  { year: 732, label: "Damascus Falls",      note: "Tiglath-Pileser III sacks Damascus and deports Galilee and Transjordan (2 Kings 15:29). Aram ends as a power.", major: false },
+  { year: 722, label: "Samaria Falls",       note: "After a three-year siege by Shalmaneser V, Samaria falls (2 Kings 17). The northern kingdom ends; population deported, foreigners resettled (origin of the Samaritans). (Sargon II later claimed the conquest; Thiele himself dates the fall 723.)", major: true },
+  { year: 701, label: "Sennacherib's Siege", note: "Sennacherib's army surrounds Jerusalem. Hezekiah trusts Isaiah's word. The angel of the LORD strikes 185,000 in a night (2 Kings 19). Sennacherib's own annals admit Jerusalem stood.", major: true },
+  { year: 663, label: "Thebes Falls",        note: "Ashurbanipal of Assyria sacks Egyptian Thebes. Referenced by Nahum 3:8 as a precedent for Nineveh's coming doom.", major: false },
+  { year: 612, label: "Nineveh Falls",       note: "Medes and Babylonians destroy the Assyrian capital. Nahum's prophecy fulfilled. The Babylonian century begins.", major: true },
+  { year: 609, label: "Megiddo",             note: "Pharaoh Necho marches north to aid the Assyrian remnant. Josiah intercepts him; Josiah is killed. Necho deposes Jehoahaz and installs Jehoiakim.", major: false },
+  { year: 605, label: "Carchemish & Daniel", note: "Nebuchadnezzar crushes Egypt at Carchemish. First Babylonian deportation; Daniel and his three companions are taken (Dan 1).", major: true },
+  { year: 597, label: "Second Deportation",  note: "Nebuchadnezzar takes Jehoiachin and 10,000 captives — including Ezekiel — to Babylon (2 Kings 24).", major: false },
+  { year: 586, label: "Jerusalem Falls",     note: "Nebuchadnezzar destroys Jerusalem and burns Solomon's temple. The exile proper begins. Lamentations is written.", major: true },
+  { year: 539, label: "Babylon Falls",       note: "Cyrus the Persian takes Babylon — the night of Belshazzar's feast (Dan 5). The handwriting on the wall is fulfilled.", major: true },
+  { year: 538, label: "Cyrus's Decree",      note: "Cyrus issues the decree permitting Jews to return and rebuild the temple (Ezra 1). First return under Sheshbazzar / Zerubbabel.", major: true },
+  { year: 516, label: "Temple Rebuilt",      note: "The Second Temple is completed in Darius's 6th year, almost exactly 70 years after the first temple's destruction (Ezra 6).", major: false },
+  { year: 458, label: "Ezra Returns",        note: "Ezra returns under Artaxerxes I with a second group of exiles, restores the Torah, and reforms intermarriage (Ezra 7–10).", major: false },
+  { year: 445, label: "Nehemiah Returns",    note: "Nehemiah returns from Susa to rebuild Jerusalem's walls in 52 days (Neh 6). Malachi prophesies in this general period.", major: false }
+];
+
+// NT BRIDGE — "After Malachi" compressed tail (serves CLO 2)
+const ntBridge = [
+  { year: 430, era: "BC", label: "The Prophets Fall Silent", note: "Malachi's last oracle closes the prophetic canon (~430). For four centuries no prophet speaks in Israel — but the final words point forward: 'Behold, I will send you Elijah the prophet before the coming of the great and dreadful day of the LORD' (Mal 4:5)." },
+  { year: 332, era: "BC", label: "Alexander Takes the Levant", note: "Alexander the Great sweeps down the coast — Tyre falls after a seven-month siege, then Gaza — and Judea passes from Persian to Greek hands. Greek becomes the common tongue of the eastern world; the stage is set for the Septuagint, and for a New Testament written in Greek." },
+  { year: 167, era: "BC", label: "Maccabean Revolt", note: "Antiochus IV Epiphanes outlaws Torah, Sabbath, and circumcision, and sacrifices swine on an altar to Zeus in the temple (Kislev 167). Mattathias's son Judas 'the Hammer' fights back; the temple is cleansed and rededicated three years to the day later (164 — Hanukkah, the feast of John 10:22). Judas falls at Elasa in 160, but Jewish independence follows." },
+  { year: 63, era: "BC", label: "Rome Arrives", note: "Pompey takes Jerusalem amid Hasmonean civil war and strides into the Most Holy Place — and finds it empty. Judea becomes a Roman client state. The empire whose roads and peace will carry the gospel to the nations now rules the land." },
+  { year: 37, era: "BC", label: "Herod the Great", note: "Named 'King of the Jews' by the Roman senate in 40, Herod takes Jerusalem in 37. A master builder — his temple platform still stands — and murderous to the end: wives, sons, and the infants of Bethlehem (Matt 2). Dies in 4 BC." },
+  { year: 5, era: "BC", label: "Birth of Christ", note: "Born in Bethlehem of Judea in the days of Herod the king (~5–4 BC) — Micah's word (Mic 5:2) kept, seven centuries on. 'When the fulness of the time was come, God sent forth his Son' (Gal 4:4)." },
+  { year: 30, era: "AD", label: "Ministry & Cross", note: "Baptized c. AD 26–29 (Luke 3:1, Tiberius's fifteenth year); crucified and risen at Passover — AD 30 and AD 33 are the two conservative datings (Hoehner argues 33; many hold 30). Every line on this chart has been running toward this." }
+];
+// ====== DATA END ======
+
+// ============================================================
+// HELPERS
+// ============================================================
+const PX_PER_YEAR = 5;
+const mainWidth = (TIMELINE_START - TIMELINE_END) * PX_PER_YEAR;
+const BRIDGE_GAP = 16, BRIDGE_W = 292;
+const totalWidth = mainWidth + BRIDGE_GAP + BRIDGE_W;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function bcToX(year) { return (TIMELINE_START - year) * PX_PER_YEAR; }
+function spanToWidth(s, e) { return (s - e) * PX_PER_YEAR; }
+function dateRange(f) { return (f.start === f.end) ? f.start + ' BC' : f.start + '–' + f.end + ' BC'; }
+function activeIn(arr, y) { return arr.filter(f => f.start >= y && y >= f.end); }
+function clampYear(y) { return Math.max(TIMELINE_END, Math.min(TIMELINE_START, y)); }
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Greedy lane assignment. BC years: bigger = earlier. `strict` (prophets) keeps
+// boundary-year sharers apart; non-strict (kings) lets successions share a lane.
+function assignLanes(figs, strict) {
+  const sorted = [...figs].sort((a, b) => b.start - a.start);
+  const laneEnds = [];
+  sorted.forEach(f => {
+    let lane = -1;
+    for (let i = 0; i < laneEnds.length; i++) {
+      const free = strict ? (f.start < laneEnds[i]) : (f.start <= laneEnds[i]);
+      if (free) { lane = i; break; }
+    }
+    if (lane === -1) { lane = laneEnds.length; laneEnds.push(0); }
+    laneEnds[lane] = f.end;
+    f._lane = lane;
+  });
+  return laneEnds.length;
+}
+
+// Walk focus registry: key -> [elements]
+const refs = {};
+function regRef(key, el) { (refs[key] = refs[key] || []).push(el); }
+
+let curMode = 'walk'; // set properly at init
+
+// ============================================================
+// EXPLORE — timeline render
+// ============================================================
+const timeline = document.getElementById('timeline');
+const yearAxis = document.getElementById('yearAxis');
+const eventsRail = document.getElementById('eventsRail');
+const tracksWrap = document.getElementById('tracksWrap');
+const trackNorth = document.getElementById('trackNorth');
+const trackSouth = document.getElementById('trackSouth');
+const trackProphets = document.getElementById('trackProphets');
+const empireBand = document.getElementById('empireBand');
+const guidesRail = document.getElementById('guidesRail');
+const eventsLines = document.getElementById('eventsLines');
+const pinsOverlay = document.getElementById('pinsOverlay');
+const snapshotCursor = document.getElementById('snapshotCursor');
+const exploreDetail = document.getElementById('exploreDetail');
+const scrollEl = document.getElementById('timelineScroll');
+
+timeline.style.width = totalWidth + 'px';
+
+// Year ticks every 25 years, anchored to round multiples
+for (let yr = Math.floor(TIMELINE_START / 25) * 25; yr >= TIMELINE_END; yr -= 25) {
+  if (yr > TIMELINE_START) continue;
+  const tick = document.createElement('div');
+  tick.className = 'year-tick' + (yr % 100 === 0 ? ' year-tick-major' : '');
+  tick.style.left = bcToX(yr) + 'px';
+  const lbl = document.createElement('div');
+  lbl.className = 'year-tick-label';
+  lbl.textContent = yr % 100 === 0 ? yr + ' BC' : yr;
+  tick.appendChild(lbl);
+  yearAxis.appendChild(tick);
+}
+
+const barIndex = {}; // 'kind|name' -> {el, fig, kindLabel}
+const QUALITY_WORD = { good: 'good reign', bad: 'evil reign', mixed: 'mixed reign', brief: 'brief or usurper reign' };
+
+function ariaForFigure(fig, kind, kindLabel) {
+  const span = fig.start === fig.end ? fig.start + ' BC' : fig.start + ' to ' + fig.end + ' BC';
+  if (kind === 'prophet') {
+    if (fig.ghost) return fig.name + ', alternative conservative dating, ' + span + ' — press Enter for details';
+    return fig.name + ', prophet to ' + fig.audience + ', ' + span + ' — press Enter for details';
+  }
+  const who = fig.name === 'Athaliah' ? 'queen of Judah'
+    : (kind === 'north' ? 'king of Israel' : 'king of Judah');
+  return fig.name + ', ' + who + ', ' + span + ', ' + QUALITY_WORD[fig.quality] + ' — press Enter for details';
+}
+
+function buildBar(track, fig, kind, kindLabel, laneH, topPad) {
+  const bar = document.createElement('button');
+  bar.type = 'button';
+  const widthPx = Math.max(spanToWidth(fig.start, fig.end), 6);
+  bar.className = 'figure-bar ' + (kind === 'prophet' ? 'prophet' : (fig.quality || 'good'));
+  if (widthPx < 36) bar.classList.add('narrow');
+  if (fig.debated && !fig.ghost) bar.classList.add('debated');
+  if (fig.ghost) bar.classList.add('ghost');
+  bar.style.left = bcToX(fig.start) + 'px';
+  bar.style.width = widthPx + 'px';
+  bar.style.top = (topPad + fig._lane * laneH) + 'px';
+  bar.textContent = fig.ghost ? fig.name + ' (alt.)' : fig.name;
+  bar.setAttribute('aria-label', ariaForFigure(fig, kind, kindLabel));
+  bar.addEventListener('mouseenter', e => showTooltip(e, fig, kindLabel + (fig.ghost ? ' · alt. dating' : '')));
+  bar.addEventListener('mousemove', positionTooltip);
+  bar.addEventListener('mouseleave', hideTooltip);
+  bar.addEventListener('focus', () => {
+    const r = bar.getBoundingClientRect();
+    showTooltip({ clientX: r.left + r.width / 2, clientY: r.top }, fig, kindLabel + (fig.ghost ? ' · alt. dating' : ''));
+  });
+  bar.addEventListener('blur', hideTooltip);
+  bar.addEventListener('click', e => {
+    e.stopPropagation();
+    if (curMode === 'walk') setMode('explore');
+    showFigureDetail(fig, kindLabel, bar);
+  });
+  track.appendChild(bar);
+  if (!fig.ghost) {
+    barIndex[kind + '|' + fig.name] = { el: bar, fig, kindLabel };
+    regRef((kind === 'prophet' ? 'P:' : (kind === 'north' ? 'N:' : 'S:')) + fig.name, bar);
+  }
+}
+
+// Kings: lanes (co-regencies side by side)
+const nLanes = assignLanes(northKings, false);
+const sLanes = assignLanes(southKings, false);
+trackNorth.style.height = (nLanes * 28 + 8) + 'px';
+trackSouth.style.height = (sLanes * 28 + 8) + 'px';
+northKings.forEach(k => buildBar(trackNorth, k, 'north', 'King of Israel', 28, 5));
+southKings.forEach(k => buildBar(trackSouth, k, 'south', 'King of Judah', 28, 5));
+
+// Prophets + ghost bars for the alternative conservative datings
+const ghostProphets = prophets.filter(p => p.altStart).map(p => ({ ...p, start: p.altStart, end: p.altEnd, ghost: true }));
+const prophetFigs = [...prophets, ...ghostProphets];
+const pLanes = assignLanes(prophetFigs, true);
+trackProphets.style.height = (pLanes * 26 + 8) + 'px';
+prophetFigs.forEach(p => buildBar(trackProphets, p, 'prophet', 'Prophet', 26, 5));
+
+// Empire band
+empires.forEach((emp, i) => {
+  const block = document.createElement('button');
+  block.type = 'button';
+  const w = spanToWidth(emp.start, emp.end);
+  block.className = 'empire-block ' + emp.cls + (w < 44 ? ' narrow' : '');
+  block.style.left = bcToX(emp.start) + 'px';
+  block.style.width = w + 'px';
+  block.textContent = emp.short;
+  block.setAttribute('aria-label', emp.name + ', dominant power ' + emp.start + ' to ' + emp.end + ' BC — press Enter for details');
+  block.addEventListener('mouseenter', e => showTooltip(e, emp, 'Empire'));
+  block.addEventListener('mousemove', positionTooltip);
+  block.addEventListener('mouseleave', hideTooltip);
+  block.addEventListener('focus', () => {
+    const r = block.getBoundingClientRect();
+    showTooltip({ clientX: r.left + Math.min(r.width / 2, 120), clientY: r.top }, emp, 'Empire');
+  });
+  block.addEventListener('blur', hideTooltip);
+  block.addEventListener('click', e => {
+    e.stopPropagation();
+    if (curMode === 'walk') setMode('explore');
+    showEmpireDetail(emp);
+  });
+  empireBand.appendChild(block);
+  regRef('E:' + i, block);
+});
+
+// Events: pins in the rail, lines through the tracks
+events.forEach(ev => {
+  const line = document.createElement('div');
+  line.className = 'event-line' + (ev.major ? ' major' : '');
+  line.style.left = bcToX(ev.year) + 'px';
+  eventsLines.appendChild(line);
+
+  const pin = document.createElement('button');
+  pin.type = 'button';
+  pin.className = 'event-pin' + (ev.major ? ' major' : '');
+  pin.style.left = bcToX(ev.year) + 'px';
+  pin.setAttribute('aria-label', ev.label + ', ' + ev.year + ' BC — press Enter for details');
+  pin.addEventListener('mouseenter', e => showTooltip(e, { name: ev.label, start: ev.year, end: ev.year, fact: ev.note }, 'Event'));
+  pin.addEventListener('mousemove', positionTooltip);
+  pin.addEventListener('mouseleave', hideTooltip);
+  pin.addEventListener('focus', () => {
+    const r = pin.getBoundingClientRect();
+    showTooltip({ clientX: r.left, clientY: r.top + 20 }, { name: ev.label, start: ev.year, end: ev.year, fact: ev.note }, 'Event');
+  });
+  pin.addEventListener('blur', hideTooltip);
+  pin.addEventListener('click', e => {
+    e.stopPropagation();
+    if (curMode === 'walk') setMode('explore');
+    showSnapshot(ev.year, ev);
+  });
+  eventsRail.appendChild(pin);
+  regRef('EV:' + ev.year, pin);
+  regRef('EV:' + ev.year, line);
+});
+
+// Transition guides (graft from candidate B): dashed verticals + tiny labels
+const GUIDES = [
+  { year: 745, label: 'Assyria rises', row: 1 },
+  { year: 612, label: 'Assyria falls', row: 1 },
+  { year: 605, label: 'Babylon rises', row: 2 },
+  { year: 539, label: 'Babylon falls', row: 1 }
+];
+GUIDES.forEach(g => {
+  const line = document.createElement('div');
+  line.className = 'tguide';
+  line.style.left = bcToX(g.year) + 'px';
+  eventsLines.appendChild(line);
+  const lbl = document.createElement('div');
+  lbl.className = 'tguide-label row' + g.row;
+  lbl.style.left = bcToX(g.year) + 'px';
+  lbl.textContent = g.label;
+  guidesRail.appendChild(lbl);
+  regRef('TG:' + g.year, line);
+  regRef('TG:' + g.year, lbl);
+});
+
+// NT bridge tail — compressed, muted, events as cards
+const bridgeZone = document.createElement('div');
+bridgeZone.className = 'bridge-zone';
+bridgeZone.style.left = (mainWidth + BRIDGE_GAP) + 'px';
+bridgeZone.style.width = BRIDGE_W + 'px';
+bridgeZone.innerHTML = '<div class="bridge-head">After Malachi &#8594; the New Testament</div>' +
+  '<div class="bridge-sub">compressed scale &middot; four silent centuries</div>';
+ntBridge.forEach(ev => {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'bridge-chip';
+  chip.innerHTML = '<span class="by">' + ev.year + ' ' + ev.era + '</span><span>' + ev.label + '</span>';
+  chip.setAttribute('aria-label', ev.label + ', ' + ev.year + ' ' + ev.era + ', After-Malachi bridge — press Enter for details');
+  chip.addEventListener('click', e => {
+    e.stopPropagation();
+    if (curMode === 'walk') setMode('explore');
+    showBridgeDetail(ev);
+  });
+  bridgeZone.appendChild(chip);
+});
+timeline.appendChild(bridgeZone);
+regRef('BRIDGE', bridgeZone);
+
+// Click empty chart space -> year snapshot + pin (graft from candidate D)
+timeline.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  const x = e.clientX - timeline.getBoundingClientRect().left;
+  if (x > mainWidth) return; // bridge zone background: no year mapping
+  const year = Math.round(TIMELINE_START - x / PX_PER_YEAR);
+  if (year >= TIMELINE_END && year <= TIMELINE_START) {
+    if (curMode === 'walk') setMode('explore');
+    chartTap(year);
+  }
+});
+timeline.addEventListener('mousemove', e => {
+  const x = e.clientX - timeline.getBoundingClientRect().left;
+  if (x < 0 || x > mainWidth) { snapshotCursor.classList.remove('visible'); return; }
+  snapshotCursor.style.left = x + 'px';
+  snapshotCursor.classList.add('visible');
+});
+timeline.addEventListener('mouseleave', () => snapshotCursor.classList.remove('visible'));
+// ============================================================
+// TOOLTIP (hover/focus enhancement only — click always opens the detail panel)
+// ============================================================
+const tooltip = document.getElementById('tooltip');
+const ttTitle = document.getElementById('ttTitle');
+const ttDates = document.getElementById('ttDates');
+const ttFact = document.getElementById('ttFact');
+
+function showTooltip(e, fig, kind) {
+  ttTitle.textContent = fig.name;
+  ttDates.textContent = kind + ' · ' + dateRange(fig);
+  ttFact.textContent = fig.fact || fig.note || '';
+  tooltip.classList.add('visible');
+  positionTooltip(e);
+}
+function positionTooltip(e) {
+  let x = e.clientX + 16, y = e.clientY - 10;
+  const r = tooltip.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 12) x = e.clientX - r.width - 12;
+  if (y + r.height > window.innerHeight - 12) y = e.clientY - r.height - 10;
+  if (y < 12) y = 12;
+  if (x < 12) x = 12;
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
+function hideTooltip() { tooltip.classList.remove('visible'); }
+
+// ============================================================
+// DETAIL PANEL + YEAR SNAPSHOT
+// ============================================================
+let activeBar = null;
+function setActiveBar(bar) {
+  if (activeBar) activeBar.classList.remove('active');
+  activeBar = bar || null;
+  if (bar) bar.classList.add('active');
+}
+
+function showFigureDetail(fig, kindLabel, bar) {
+  setActiveBar(bar);
+  let extra = '';
+  if (kindLabel === 'Prophet') {
+    extra += '<div class="detail-meta" style="margin-top:8px"><strong style="color:var(--text)">Audience:</strong> ' + fig.audience +
+             ' &nbsp;·&nbsp; <strong style="color:var(--text)">Anchor:</strong> ' + fig.anchor + '</div>';
+    if (fig.debated) {
+      const orig = prophets.find(p => p.name === fig.name) || fig;
+      extra += '<div class="detail-note"><strong style="color:var(--text)">Dating:</strong> traditional early placement ' +
+               orig.start + '–' + orig.end + ' BC (drawn solid); alternative conservative placement ' +
+               orig.altStart + '–' + orig.altEnd + ' BC (drawn as the dashed ghost bar). A debate within conservative scholarship.</div>';
+    }
+    if (fig.canonNote) {
+      extra += '<div class="detail-note"><strong style="color:var(--text)">Canon note:</strong> ' + fig.canonNote + '</div>';
+    }
+  }
+  const yrs = Math.abs(fig.start - fig.end) || 1;
+  exploreDetail.classList.remove('empty');
+  exploreDetail.innerHTML =
+    '<div class="detail-header"><div class="detail-title">' + fig.name + (fig.ghost ? ' — alternative dating' : '') + '</div>' +
+    '<div class="detail-meta"><span class="tag">' + kindLabel + '</span> ' + (fig.ghost ? (fig.start + '–' + fig.end + ' BC (alt.)') : dateRange(fig)) +
+    ' <span style="margin-left:6px; color:var(--text-dim)">(' + yrs + ' year' + (yrs === 1 ? '' : 's') + ')</span></div></div>' +
+    '<div class="detail-body">' + fig.fact + '</div>' + extra;
+}
+
+function showEmpireDetail(emp) {
+  setActiveBar(null);
+  exploreDetail.classList.remove('empty');
+  exploreDetail.innerHTML =
+    '<div class="detail-header"><div class="detail-title">' + emp.name + '</div>' +
+    '<div class="detail-meta"><span class="tag">Empire</span> ' + emp.start + '–' + emp.end + ' BC' +
+    ' <span style="margin-left:6px; color:var(--text-dim)">(' + (emp.start - emp.end) + ' years of dominance)</span></div></div>' +
+    '<div class="detail-body">' + emp.note + '</div>';
+}
+
+function showBridgeDetail(ev) {
+  setActiveBar(null);
+  exploreDetail.classList.remove('empty');
+  exploreDetail.innerHTML =
+    '<div class="detail-header"><div class="detail-title">' + ev.label + '</div>' +
+    '<div class="detail-meta"><span class="tag">After Malachi</span> ' + ev.year + ' ' + ev.era +
+    ' <span style="margin-left:6px; color:var(--text-dim)">(compressed-scale bridge to the NT)</span></div></div>' +
+    '<div class="detail-body">' + ev.note + '</div>';
+}
+
+function snapshotHTML(year, eventCtx) {
+  const aliveN = activeIn(northKings, year);
+  const aliveS = activeIn(southKings, year);
+  const aliveP = activeIn(prophets, year);
+  const emps = activeIn(empires, year);
+  let ev = eventCtx || events.find(e => e.year === year) || null;
+  let near = null;
+  if (!ev) {
+    events.forEach(e => {
+      const d = Math.abs(e.year - year);
+      if (d <= 3 && (!near || d < Math.abs(near.year - year))) near = e;
+    });
+  }
+  function rows(arr, isProphet) {
+    return arr.map(f =>
+      '<div class="snapshot-figure"><strong>' + f.name + '</strong><span class="role">' + dateRange(f) +
+      (isProphet ? ' — to ' + f.audience : '') + '</span></div>').join('');
+  }
+  let northCol, southCol;
+  if (year > 931) {
+    northCol = southCol = '<div class="snapshot-empty">United monarchy — Solomon\'s final years; the division comes in 931.</div>';
+  } else {
+    northCol = aliveN.length ? rows(aliveN) : '<div class="snapshot-empty">No king — Israel fell to Assyria in 722; its people deported (2 Kings 17).</div>';
+    southCol = aliveS.length ? rows(aliveS)
+      : (year > 538 ? '<div class="snapshot-empty">No king — David\'s throne empty since 586; Judah in exile.</div>'
+                    : '<div class="snapshot-empty">No king — Judah is a Persian province under governors.</div>');
+  }
+  const prophCol = aliveP.length ? rows(aliveP, true) : '<div class="snapshot-empty">No writing prophet is dated to this year.</div>';
+  const voicesNote = aliveP.length >= 2 ? '<div class="voices-note">' + aliveP.length + ' voices at once — these prophets were contemporaries.</div>' : '';
+  const evBlock = ev
+    ? '<div class="event-callout"><h5>' + ev.year + ' BC · ' + ev.label + '</h5><p>' + ev.note + '</p></div>'
+    : (near ? '<div class="event-callout"><h5>Nearby: ' + near.year + ' BC · ' + near.label + '</h5><p>' + near.note + '</p></div>' : '');
+  const empLine = emps.length
+    ? '<div class="empire-now"><strong>Dominant power:</strong> ' + emps.map(e => e.name).join(' · ') + '</div>' : '';
+  return '' +
+    '<div class="detail-header"><div class="detail-title">' + year + ' BC</div>' +
+    '<div class="detail-meta"><span class="tag">Year snapshot</span> Who is alive, where, and what is happening</div></div>' +
+    evBlock +
+    '<div class="snapshot-panel">' +
+      '<div class="snapshot-col"><h4>Israel — North</h4>' + northCol + '</div>' +
+      '<div class="snapshot-col"><h4>Judah — South</h4>' + southCol + '</div>' +
+      '<div class="snapshot-col" style="grid-column:1 / -1"><h4>Prophets active</h4>' + prophCol + voicesNote + '</div>' +
+    '</div>' + empLine;
+}
+
+function showSnapshot(year, eventCtx) {
+  setActiveBar(null);
+  exploreDetail.classList.remove('empty');
+  exploreDetail.innerHTML = snapshotHTML(year, eventCtx);
+}
+
+function scrollToYear(year) {
+  scrollEl.scrollTo({ left: Math.max(0, bcToX(year) - scrollEl.clientWidth / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+
+document.querySelectorAll('#jumpBar .jump-btn, .pattern-strip button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const y = parseInt(btn.dataset.year, 10);
+    scrollToYear(y);
+    showSnapshot(y);
+  });
+});
+
+// ============================================================
+// PIN-AND-COMPARE BENCH (graft from candidate D)
+// ============================================================
+const pins = [null, null];
+let nextPin = 0;
+const benchPanel = document.getElementById('benchPanel');
+const benchBody = document.getElementById('benchBody');
+const pinChip1 = document.getElementById('pinChip1');
+const pinChip2 = document.getElementById('pinChip2');
+const benchSwap = document.getElementById('benchSwap');
+const benchClear = document.getElementById('benchClear');
+const BENCH_HOOK = '<span class="bench-hook">Pin the year your assigned passage was preached. Describe the room.</span>';
+
+function chartTap(year) {
+  showSnapshot(year);
+  let secondJustSet = false;
+  if (pins[0] === null) { pins[0] = year; nextPin = 1; }
+  else if (pins[1] === null) {
+    if (year !== pins[0]) { pins[1] = year; nextPin = 0; secondJustSet = true; }
+  } else {
+    pins[nextPin] = year;
+    nextPin = nextPin === 0 ? 1 : 0;
+  }
+  drawPins();
+  renderBench();
+  if (secondJustSet) benchPanel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+}
+
+function drawPins() {
+  pinsOverlay.innerHTML = '';
+  pins.forEach((y, i) => {
+    if (y === null) return;
+    const m = document.createElement('div');
+    m.className = 'pin-marker p' + (i + 1) + (bcToX(y) > totalWidth - 80 ? ' flip' : '');
+    m.style.left = bcToX(y) + 'px';
+    m.innerHTML = '<div class="pin-line"></div><div class="pin-flag">' + (i === 0 ? '&#9312;' : '&#9313;') + ' ' + y + '</div>';
+    pinsOverlay.appendChild(m);
+  });
+  pinChip1.innerHTML = '&#9312; ' + (pins[0] !== null ? pins[0] + ' BC' : '—');
+  pinChip2.innerHTML = '&#9313; ' + (pins[1] !== null ? pins[1] + ' BC' : '—');
+  pinChip1.classList.toggle('set1', pins[0] !== null);
+  pinChip2.classList.toggle('set2', pins[1] !== null);
+  const both = pins[0] !== null && pins[1] !== null;
+  const any = pins[0] !== null || pins[1] !== null;
+  benchSwap.disabled = !both;
+  benchClear.disabled = !any;
+}
+
+function kingRows(arr) {
+  return arr.map(k =>
+    '<div class="cs-row"><span class="qdot q-' + k.quality + '"></span><strong>' + k.name +
+    '</strong><span class="cs-dates">' + dateRange(k) + '</span></div>').join('');
+}
+function benchNorth(year) {
+  if (year > 931) return '<div class="cs-empty">United monarchy — the division comes in 931.</div>';
+  const n = activeIn(northKings, year);
+  return n.length ? kingRows(n) : '<div class="cs-empty">No king — Israel fell to Assyria in 722 (2 Kings 17).</div>';
+}
+function benchSouth(year) {
+  if (year > 931) return '<div class="cs-empty">United monarchy — the division comes in 931.</div>';
+  const s = activeIn(southKings, year);
+  if (s.length) return kingRows(s);
+  return year > 538
+    ? '<div class="cs-empty">No king — David\'s throne empty since 586; Judah in exile.</div>'
+    : '<div class="cs-empty">No king — Judah is a Persian province under governors.</div>';
+}
+function benchProphets(year) {
+  const pr = activeIn(prophets, year);
+  if (!pr.length) {
+    const elijahEra = year <= 880 && year >= 790;
+    return '<div class="cs-empty">No writing prophet dated to this year.' +
+      (elijahEra ? ' (This is Elijah and Elisha\'s era — narrated in Kings.)' : '') + '</div>';
+  }
+  return pr.map(p =>
+    '<div class="cs-row"><span class="qdot q-prophet"></span><strong>' + p.name + '</strong>' +
+    '<span class="cs-aud">&#8594; ' + p.audience + '</span>' +
+    '<span class="cs-dates">' + dateRange(p) + '</span></div>').join('');
+}
+function benchEmpire(year) {
+  const emps = activeIn(empires, year);
+  if (!emps.length) return '<div class="cs-empty">—</div>';
+  return emps.map(e => '<span class="emp-chip ' + e.cls + '">' + e.name + '</span>').join('');
+}
+function benchEvent(year) {
+  let nearest = null, best = Infinity;
+  events.forEach(ev => { const d = Math.abs(ev.year - year); if (d < best) { best = d; nearest = ev; } });
+  if (!nearest) return '';
+  const when = best === 0 ? 'this very year'
+    : best + ' year' + (best === 1 ? '' : 's') + ' ' + (nearest.year > year ? 'earlier' : 'later');
+  return '<div class="cmp-event"><strong>' + nearest.label + ' (' + nearest.year + ' BC)</strong> — ' + when + '</div>';
+}
+function benchColumn(year, idx) {
+  return '<div class="cmp-col">' +
+    '<div class="cmp-year"><span class="pin-dot d' + (idx + 1) + '"></span>' + year + ' BC</div>' +
+    '<h4>Israel — North</h4>' + benchNorth(year) +
+    '<h4>Judah — South</h4>' + benchSouth(year) +
+    '<h4>Prophets preaching — and to whom</h4>' + benchProphets(year) +
+    '<h4>Dominant empire</h4>' + benchEmpire(year) +
+    '<h4>Nearest event</h4>' + benchEvent(year) +
+    '</div>';
+}
+
+function renderBench() {
+  const [p1, p2] = pins;
+  if (p1 === null && p2 === null) {
+    benchBody.innerHTML = '<div class="bench-empty">No pins yet. Tap any <strong>open spot</strong> on the chart to read that year and drop the gold flag &#9312;; tap a second year for the silver flag &#9313; — the bench sets the two cross-sections side by side: thrones, prophets and their audiences, the dominant empire, the nearest event.<br>' + BENCH_HOOK + '</div>';
+    return;
+  }
+  let html = '<div class="cmp-grid">';
+  html += p1 !== null ? benchColumn(p1, 0)
+    : '<div class="cmp-col"><div class="bench-empty">Pin &#9312; not set — tap the chart.</div></div>';
+  html += p2 !== null ? benchColumn(p2, 1)
+    : '<div class="cmp-col"><div class="bench-empty">Pin &#9313; not set — tap a second year on the chart to compare.<br>' + BENCH_HOOK + '</div></div>';
+  html += '</div>';
+  if (p1 !== null && p2 !== null) {
+    const apart = Math.abs(p1 - p2);
+    const hi = Math.max(p1, p2), lo = Math.min(p1, p2);
+    const majors = events.filter(ev => ev.major && ev.year <= hi && ev.year >= lo);
+    html += '<div class="cmp-footer"><strong>Between the pins:</strong> ' + apart + ' year' + (apart === 1 ? '' : 's') +
+      (majors.length ? ' · ' + majors.length + ' major turn' + (majors.length === 1 ? '' : 's') + ': ' +
+        majors.map(m => m.label + ' (' + m.year + ')').join(' · ') : ' · no major turns between them') +
+      '<br>' + BENCH_HOOK + '</div>';
+  }
+  benchBody.innerHTML = html;
+}
+
+benchSwap.addEventListener('click', () => {
+  if (pins[0] === null || pins[1] === null) return;
+  pins.reverse();
+  drawPins();
+  renderBench();
+});
+benchClear.addEventListener('click', () => {
+  pins[0] = pins[1] = null;
+  nextPin = 0;
+  drawPins();
+  renderBench();
+});
+
+// ============================================================
+// KEYBOARD YEAR TRAVERSAL (Explore chart)
+// ============================================================
+let focusYear = 722;
+const srYear = document.getElementById('srYear');
+function showFocusCursor() {
+  snapshotCursor.style.left = bcToX(focusYear) + 'px';
+  snapshotCursor.classList.add('visible');
+  srYear.textContent = focusYear + ' BC';
+  const x = bcToX(focusYear);
+  if (x < scrollEl.scrollLeft + 40 || x > scrollEl.scrollLeft + scrollEl.clientWidth - 40) {
+    scrollEl.scrollTo({ left: Math.max(0, x - scrollEl.clientWidth / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+}
+timeline.addEventListener('keydown', e => {
+  if (curMode !== 'explore') return;
+  if (document.activeElement !== timeline) return;
+  const step = e.shiftKey ? 10 : 1;
+  if (e.key === 'ArrowRight') { focusYear = clampYear(focusYear - step); showFocusCursor(); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { focusYear = clampYear(focusYear + step); showFocusCursor(); e.preventDefault(); }
+  else if (e.key === 'Enter' || e.key === ' ') { chartTap(focusYear); e.preventDefault(); }
+});
+timeline.addEventListener('focus', () => { if (curMode === 'explore') showFocusCursor(); });
+timeline.addEventListener('blur', () => snapshotCursor.classList.remove('visible'));
+// ============================================================
+// CHALLENGE DATA — Stand in the Year
+// Corrects are hand-curated and verified against the arrays above.
+// ============================================================
+const NONE_NORTH = { l: "No king — Israel fell in 722", w: "The north has been gone since 722 — its people deported, foreigners resettled (2 Kings 17)." };
+
+const YEAR_CHALLENGES = [
+  { year: 722, place: "Samaria", badge: "Start here", tease: "The siege is in its third year.",
+    scene: "It is <strong>722 BC</strong>. You are standing in <strong>Samaria</strong>. The siege is in its third year and the city is starving. Before you look at the chart: who sits on each throne? Which voices can you hear? Who is at the gates?",
+    reflection: "Three prophets are preaching while Samaria falls — <strong>Hosea</strong> inside the dying kingdom, <strong>Isaiah</strong> and <strong>Micah</strong> watching from Judah. The word of the LORD did not go silent in the catastrophe; it got louder.",
+    groups: {
+      north: [{ l: "Hoshea", w: "The last king of Israel (732–722). The city falls around him this year." }],
+      south: [{ l: "Ahaz", w: "Reigning in Jerusalem (735–715), watching the north die — and paying Assyria for 'protection'." }],
+      voices: [
+        { l: "Hosea", w: "Forty years of preaching (755–715) end here — he watched the kingdom he warned collapse." },
+        { l: "Isaiah", w: "Mid-career in Jerusalem (740–686). Samaria's fall proves his warnings are not theory." },
+        { l: "Micah", w: "Preaching in rural Judah (735–700) — he foretold this very fall (Mic 1:6)." }
+      ],
+      empire: [{ l: "Assyria", w: "Shalmaneser V's three-year siege ends this year; Israel is deported (2 Kings 17). (Sargon II later claimed the conquest.)" }]
+    },
+    distractors: [
+      { l: "Pekah", cat: "north", w: "Close — but Pekah was assassinated in 732, ten years before the city fell." },
+      { l: "No one — the kingdom is already gone", cat: "north", w: "Not quite yet — Hoshea still holds the throne as the city falls this year." },
+      { l: "Hezekiah", cat: "south", w: "So close — his reform begins in 715, seven years from now. Ahaz still reigns." },
+      { l: "Amos", cat: "voices", w: "His thunder fell a generation earlier (~760–750). Hosea outlived him into this very year." },
+      { l: "Jeremiah", cat: "voices", w: "A century too early — Jeremiah is called in 627, to watch the south fall." },
+      { l: "Babylon", cat: "empire", w: "Babylon's century begins in 612. Today the siege engines are Assyrian." },
+      { l: "Aram-Damascus", cat: "empire", w: "Damascus fell to Assyria in 732 — the threat that replaced it now stands at this gate." }
+    ] },
+
+  { year: 760, place: "Bethel", tease: "The royal sanctuary, prosperous and crowded.",
+    scene: "It is <strong>760 BC</strong>. You are standing in <strong>Bethel</strong>, the royal sanctuary of the north. The feasts are full, the borders secure, the markets roaring. Before you look: who reigns, north and south? Which voice can you hear? Whose power looms beyond the horizon?",
+    reflection: "Everything looks fine — and Amos sees what prosperity hides. Within five years <strong>Hosea joins him: two prophets preaching to the same kingdom, in the same room of history, under the same king</strong>. The watchman's first lesson: the crisis begins long before the siege.",
+    groups: {
+      north: [{ l: "Jeroboam II", w: "Reigning 793–753 — the longest northern reign, borders restored, worship corrupt. Amos and Hosea preach here." }],
+      south: [{ l: "Uzziah", w: "Long, prosperous reign in Judah (792–740). The earthquake of Amos 1:1 falls in his days." }],
+      voices: [{ l: "Amos", w: "The shepherd from Tekoa, sent north ~760–750 — 'two years before the earthquake' (Amos 1:1)." }],
+      empire: [{ l: "Aram-Damascus", w: "Still the regional threat (880–732) — though Jeroboam II has pushed it back (2 Kings 14:25, 28)." }]
+    },
+    distractors: [
+      { l: "Hosea", cat: "voices", w: "So close — his ministry begins about 755. Within five years he and Amos are preaching to the same kingdom." },
+      { l: "Isaiah", cat: "voices", w: "Close, but his call comes in 740 — 'in the year King Uzziah died' (Isa 6:1)." },
+      { l: "Jonah", cat: "voices", w: "Same king, earlier errand — his Nineveh mission was about 785–770 (2 Kings 14:25)." },
+      { l: "Menahem", cat: "north", w: "Not yet — he seizes the throne in 752, in the chaos after Jeroboam II dies." },
+      { l: "Jotham", cat: "south", w: "He becomes co-regent in 750, when leprosy strikes Uzziah — not yet." },
+      { l: "Assyria", cat: "empire", w: "Dormant — Tiglath-Pileser III takes the throne in 745 and wakes the empire. Fifteen years away." }
+    ] },
+
+  { year: 701, place: "Jerusalem", tease: "An immense army rings the walls.",
+    scene: "It is <strong>701 BC</strong>. You are standing on <strong>Jerusalem's wall</strong>. The campfires of an immense army ring the city, and a field commander is shouting propaganda — in Hebrew. Before you look: who sits on each throne, if anyone? Which voices can you hear? Who is at the gates?",
+    reflection: "One king, two prophets, one impossible army. Hezekiah spreads the letter before the LORD, and Isaiah's word holds the wall (2 Kings 19). This is the rare year the king actually listens to the watchman.",
+    groups: {
+      north: [NONE_NORTH],
+      south: [{ l: "Hezekiah", w: "Reigning 715–686. He trusts YHWH against Sennacherib — and the city stands." }],
+      voices: [
+        { l: "Isaiah", w: "The court prophet of the crisis (740–686): 'He shall not come into this city' (2 Kings 19:32)." },
+        { l: "Micah", w: "Still preaching in rural Judah (735–700) — his warnings helped drive Hezekiah's repentance (Jer 26:18–19)." }
+      ],
+      empire: [{ l: "Assyria", w: "Sennacherib has taken 46 fortified cities of Judah — and fails at Jerusalem." }]
+    },
+    distractors: [
+      { l: "Hoshea", cat: "north", w: "Israel's last king was deported when Samaria fell — 21 years ago." },
+      { l: "Manasseh", cat: "south", w: "Hezekiah's son becomes co-regent in 697 — not yet on the scene." },
+      { l: "Hosea", cat: "voices", w: "His book closes about 715 — the north he warned is already gone." },
+      { l: "Nahum", cat: "voices", w: "Nineveh's doom is still half a century out — his oracle comes ~650–612." },
+      { l: "Babylon", cat: "empire", w: "Merodach-baladan's envoys flatter Hezekiah, but Babylon is a rebel province, not yet an empire (2 Kings 20)." },
+      { l: "Egypt", cat: "empire", w: "The 'broken reed' Judah was warned not to lean on (2 Kings 18:21)." }
+    ] },
+
+  { year: 627, place: "Jerusalem", tease: "A young king is purging the idols.",
+    scene: "It is <strong>627 BC</strong>. You are standing in <strong>Jerusalem's temple courts</strong>. The young king has begun purging the idols his grandfather installed. Before you look: who reigns? Which voices can you hear? Which empire still holds the leash?",
+    reflection: "Nahum is announcing Nineveh's doom, Zephaniah the Day of the LORD — and this very year a priest's son in Anathoth hears: <strong>'I have set you over nations'</strong> (Jer 1:10). Three voices under one reforming king. The reform is real; it will not be enough.",
+    groups: {
+      north: [NONE_NORTH],
+      south: [{ l: "Josiah", w: "Crowned at 8 (640–609); by now seeking God in earnest. The Book of the Law surfaces in 622." }],
+      voices: [
+        { l: "Nahum", w: "Announcing Nineveh's fall (~650–612) while the empire still looks immortal." },
+        { l: "Zephaniah", w: "Hezekiah's great-great-grandson (~635–625) — the Day of the LORD, before the reform." },
+        { l: "Jeremiah", w: "Called this very year — Josiah's 13th (Jer 1:2) — for a forty-year ministry to the end." }
+      ],
+      empire: [{ l: "Assyria", w: "Weakening but still the master (745–612). Nineveh has fifteen years left." }]
+    },
+    distractors: [
+      { l: "Hoshea", cat: "north", w: "A memory — deported when Samaria fell, ninety-five years before." },
+      { l: "Habakkuk", cat: "voices", w: "His watchtower dialogue sits between Nineveh's fall (612) and Carchemish (605) — a half-generation ahead." },
+      { l: "Daniel", cat: "voices", w: "A child in these years — deported to Babylon in 605." },
+      { l: "Babylon", cat: "empire", w: "Rising under Nabopolassar, but not yet dominant — Nineveh falls in 612." },
+      { l: "Egypt", cat: "empire", w: "Necho's brief hour comes in 612–605 — and ends at Carchemish." }
+    ] },
+
+  { year: 605, place: "Jerusalem", tease: "A courier arrives from Carchemish.",
+    scene: "It is <strong>605 BC</strong>. You are standing at <strong>Jerusalem's gate</strong> as a courier arrives from the north: Egypt's army has been annihilated at Carchemish. Before you look: who reigns? Which voices can you hear? Who now stands at the gates?",
+    reflection: "Three books begin within a few years of each other — <strong>Jeremiah</strong> in the streets, <strong>Habakkuk</strong> at his watchpost (Hab 2:1), <strong>Daniel</strong> in the enemy's capital. One catastrophe, three angles. That is what a canon of crisis literature looks like.",
+    groups: {
+      north: [NONE_NORTH],
+      south: [{ l: "Jehoiakim", w: "Necho's puppet (609–598), now forced to kneel to Nebuchadnezzar instead." }],
+      voices: [
+        { l: "Jeremiah", w: "Twenty-two years into his ministry (627–585), with the worst still ahead." },
+        { l: "Habakkuk", w: "Wrestling God between Nineveh's fall and Carchemish (612–605): 'Why the Babylonians?'" },
+        { l: "Daniel", w: "Deported this very year, a teenager in the first wave (Dan 1)." }
+      ],
+      empire: [{ l: "Babylon", w: "Nebuchadnezzar crushes Egypt at Carchemish this year — the Babylonian century begins for Judah." }]
+    },
+    distractors: [
+      { l: "Josiah", cat: "south", w: "Killed at Megiddo four years ago — this is his son." },
+      { l: "Zedekiah", cat: "south", w: "The last king comes later — installed by Nebuchadnezzar in 597." },
+      { l: "Ezekiel", cat: "voices", w: "Deported in 597, called by the Chebar canal in 593 — still a priest in Jerusalem today." },
+      { l: "Zephaniah", cat: "voices", w: "His ministry sat under Josiah, before the reform (~635–625)." },
+      { l: "Egypt", cat: "empire", w: "Until this very year — Nebuchadnezzar destroys Necho's army at Carchemish." },
+      { l: "Assyria", cat: "empire", w: "A corpse — Nineveh fell in 612, exactly as Nahum said." }
+    ] },
+
+  { year: 586, place: "Jerusalem", tease: "Smoke is rising from the temple mount.",
+    scene: "It is <strong>586 BC</strong>. You are standing on the <strong>Mount of Olives</strong>, watching smoke rise from the temple. Before you look: who sits on each throne, if anyone? Which voices can you hear? Whose army did this?",
+    reflection: "The thing every prophet warned of has happened. Jeremiah is writing Lamentations in the rubble; Ezekiel will hear the news from a fugitive in Babylon — <strong>in the same chapter where God restates the watchman's commission</strong> (Ezek 33:21). The word survives the city.",
+    groups: {
+      north: [NONE_NORTH],
+      south: [{ l: "Zedekiah", w: "The last king of Judah (597–586) — blinded at Riblah after watching his sons die." }],
+      voices: [
+        { l: "Jeremiah", w: "Forty years of warnings end in Lamentations (627–585). He preached through the whole collapse." },
+        { l: "Ezekiel", w: "Among the exiles by the Chebar (593–571) — he saw the glory leave the temple before the fire did." },
+        { l: "Daniel", w: "Nineteen years into Babylonian court service (605–535) — God's man inside the empire that did this." }
+      ],
+      empire: [{ l: "Babylon", w: "Nebuchadnezzar's third deportation: city destroyed, temple burned, exile begun." }]
+    },
+    distractors: [
+      { l: "Jehoiakim", cat: "south", w: "The scroll-burner died in 598 — two kings ago." },
+      { l: "Isaiah", cat: "voices", w: "A century gone — but he foretold this exile to Hezekiah (2 Kings 20:17–18)." },
+      { l: "Habakkuk", cat: "voices", w: "His question — 'why use Babylon?' — was asked by 605. Today it is answered." },
+      { l: "Obadiah", cat: "voices", w: "Conservatives debate his date: just after this fall (his oracle against gloating Edom), or back in the 840s. Either way, not preaching this exact year." },
+      { l: "Assyria", cat: "empire", w: "Gone since 612 — the destroyer was itself destroyed." },
+      { l: "Persia", cat: "empire", w: "Cyrus is nearly fifty years away (539)." }
+    ] },
+
+  { year: 538, place: "Babylon", tease: "A herald is reading a royal decree.",
+    scene: "It is <strong>538 BC</strong>. You are standing in <strong>Babylon</strong> as heralds read a decree: the exiles may go home and rebuild the house of the LORD (Ezra 1). Before you look: is anyone on either throne? Which voice is still alive to hear this? Who rules the world?",
+    reflection: "Only one voice from the old world is still alive to hear the decree. <strong>Daniel out-served the empire that deported him</strong> — and Jeremiah's seventy-year word (Jer 29:10) is being kept: the first captives of 605 are going home.",
+    groups: {
+      north: [NONE_NORTH],
+      south: [{ l: "No king — David's throne empty since 586", w: "Judah's monarchy ended with Zedekiah. The decree sends back a governor's caravan, not a king's." }],
+      voices: [{ l: "Daniel", w: "Deported in 605, still serving in 538 (605–535) — he read the writing on the wall last year (Dan 5)." }],
+      empire: [{ l: "Persia", w: "Cyrus took Babylon in 539; his decree of return comes this year (Ezra 1)." }]
+    },
+    distractors: [
+      { l: "Zedekiah", cat: "south", w: "Blinded and deported in 586 — the throne went with him." },
+      { l: "Ezekiel", cat: "voices", w: "His last dated vision is 571 — his voice has fallen silent." },
+      { l: "Haggai", cat: "voices", w: "Eighteen years ahead — he speaks in 520, when the rebuild has stalled." },
+      { l: "Jeremiah", cat: "voices", w: "Died in Egypt ~585 — but his seventy-year promise (Jer 29:10) is being kept today." },
+      { l: "Babylon", cat: "empire", w: "Fell last year, the night of Belshazzar's feast (539, Dan 5)." },
+      { l: "Assyria", cat: "empire", w: "Two empires ago — gone since 612." }
+    ] },
+
+  { year: 520, place: "Jerusalem", tease: "A foundation, weeds, and sixteen years of excuses.",
+    scene: "It is <strong>520 BC</strong>. You are standing on the <strong>temple mount in Jerusalem</strong> — a foundation, weeds, and sixteen years of excuses. Before you look: who reigns, if anyone? Which voices can you hear? Under whose empire do you live?",
+    reflection: "No king, no army, no threat at the gates — and still God sends two prophets. <strong>Apathy needs a watchman as much as crisis does.</strong> The post-exilic voices address paneled houses, not sieges.",
+    groups: {
+      north: [NONE_NORTH],
+      south: [{ l: "No king — Judah is a Persian province", w: "Zerubbabel governs under Darius, but no one reigns. The Davidic hope now points forward (Hag 2:23)." }],
+      voices: [
+        { l: "Haggai", w: "Four messages in four months, all in 520, all dated to the day — and the building resumes." },
+        { l: "Zechariah", w: "Begins alongside Haggai in 520 (520–480): eight night visions, the Branch, the King on a donkey." }
+      ],
+      empire: [{ l: "Persia", w: "Darius confirms Cyrus's decree; the temple is finished in 516 (Ezra 6)." }]
+    },
+    distractors: [
+      { l: "Jehoiachin", cat: "south", w: "Released to the king's table in Babylon decades ago — honored, but never re-throned." },
+      { l: "Daniel", cat: "voices", w: "Served into Cyrus's reign (~535) — gone by now." },
+      { l: "Malachi", cat: "voices", w: "Two generations ahead (~460–430), after Nehemiah's walls." },
+      { l: "Ezekiel", cat: "voices", w: "A voice of the exile itself (593–571) — fifty years past." },
+      { l: "Babylon", cat: "empire", w: "Nineteen years fallen. Its rubble is now someone else's province too." }
+    ] }
+];
+
+// ============================================================
+// CHALLENGE DATA — Brief the King
+// ============================================================
+const KING_CHALLENGES = [
+  { name: "Jeroboam II", dates: "793–753", kingdom: "Israel (North)", quality: "bad", tease: "Prosperity at full volume.",
+    scene: "<strong>Samaria, the 760s.</strong> Borders restored to near-Solomonic reach, markets full, shrines crowded — the most prosperous reign the north will ever see. Assemble the briefing a prophet would carry into this court: which voices has God sent him? Whose power looms? What falls on his watch?",
+    reflection: "The most prosperous reign the north ever saw is the one God flooded with prophets. <strong>Amos and Hosea were not sent to a failing state; they were sent to a booming one.</strong> The hard part of briefing this king is convincing him anything is wrong.",
+    groups: {
+      voices: [
+        { l: "Jonah", w: "2 Kings 14:25 sets his Nineveh mission inside this reign (~785–770)." },
+        { l: "Amos", w: "Sent north from Tekoa ~760–750 — 'two years before the earthquake' (Amos 1:1)." },
+        { l: "Hosea", w: "Begins ~755, in this reign's final years — and preaches forty more, to the bitter end." }
+      ],
+      empire: [{ l: "Aram-Damascus", w: "The era's regional threat (880–732) — though Jeroboam II recovered territory from it (2 Kings 14:25, 28)." }],
+      events: [{ l: "760 · The Earthquake", w: "Amos dates his whole book by it (Amos 1:1); Zechariah's hearers still remember it 250 years later (Zech 14:5)." }]
+    },
+    distractors: [
+      { l: "Joel", cat: "voices", w: "On the traditional early dating (835–796) his ministry ends just before this reign begins; some conservatives place him after the exile instead." },
+      { l: "Isaiah", cat: "voices", w: "Called in 740 — thirteen years after this reign ends." },
+      { l: "Assyria", cat: "empire", w: "Tiglath-Pileser III takes the throne in 745, eight years after Jeroboam dies — the storm after the sunshine." },
+      { l: "Egypt", cat: "empire", w: "A waning background power since the 880s." },
+      { l: "853 · Battle of Qarqar", cat: "events", w: "A century earlier — Ahab's coalition against Shalmaneser III." },
+      { l: "722 · Samaria Falls", cat: "events", w: "The end Amos and Hosea warned of — three decades after this king's death." }
+    ] },
+
+  { name: "Ahaz", dates: "735–715", kingdom: "Judah (South)", quality: "bad", tease: "The king who refused a sign.",
+    scene: "<strong>Jerusalem, 735–715.</strong> Two armies from the north demand he join their anti-Assyrian coalition; he is weighing an appeal to Assyria itself. Isaiah is waiting at the end of the aqueduct (Isa 7). Assemble the briefing.",
+    reflection: "Two powers at the door and three prophets in earshot — Isaiah stood in front of him offering any sign he wanted, 'deep as Sheol or high as heaven' (Isa 7:11). <strong>He refused to ask — and chose Assyria's protection over the LORD's.</strong> The counselee who refuses help is not a modern invention.",
+    groups: {
+      voices: [
+        { l: "Hosea", w: "Hos 1:1 names Ahaz — the northern kingdom is dying on his watch." },
+        { l: "Isaiah", w: "Met him at the conduit (Isa 7); offered a sign; Ahaz refused to ask (Isa 7:12). God gave one anyway: 'the virgin shall conceive.'" },
+        { l: "Micah", w: "Preaching in rural Judah (735–700) through this whole reign." }
+      ],
+      empire: [
+        { l: "Aram-Damascus", w: "Rezin of Damascus, with Pekah of Israel, besieges him — the Syro-Ephraimite crisis (Isa 7)." },
+        { l: "Assyria", w: "The 'help' he bought with temple silver (2 Kings 16:8) — the protector becomes the master." }
+      ],
+      events: [
+        { l: "732 · Damascus Falls", w: "His Assyrian bargain pays off — Damascus sacked, Rezin dead, Galilee deported." },
+        { l: "722 · Samaria Falls", w: "The sister kingdom dies in his reign — and Judah learns nothing from the funeral." }
+      ]
+    },
+    distractors: [
+      { l: "Amos", cat: "voices", w: "His preaching ended ~750, a generation before Ahaz took the throne." },
+      { l: "Nahum", cat: "voices", w: "Nineveh's doom comes later (~650–612), under Manasseh and Josiah." },
+      { l: "Babylon", cat: "empire", w: "A century early — Babylon rises in 612–605." },
+      { l: "701 · Sennacherib's Siege", cat: "events", w: "That siege falls to his son Hezekiah — the bill for Ahaz's bargain." },
+      { l: "745 · Tiglath-Pileser III", cat: "events", w: "Ten years before his accession — but it set his whole stage." }
+    ] },
+
+  { name: "Hezekiah", dates: "715–686", kingdom: "Judah (South)", quality: "good", tease: "He spread the letter before the LORD.",
+    scene: "<strong>Jerusalem, 715–686.</strong> The temple is reopened, the high places torn down, the Passover restored — and the world's largest army is on its way. Assemble the briefing.",
+    reflection: "Same prophets as his father, opposite response. <strong>The circumstances around the two reigns barely differ; the listening does.</strong> That contrast — Ahaz and Hezekiah under the same voices — is the whole case study in how the word of God is received.",
+    groups: {
+      voices: [
+        { l: "Hosea", w: "Hos 1:1 names Hezekiah — the old prophet's forty years reach into this reign's first year (715)." },
+        { l: "Isaiah", w: "The court prophet of the crisis — his word holds the wall in 701, and he foretells Babylon after it (2 Kings 20)." },
+        { l: "Micah", w: "His preaching moved this king to repentance — Jeremiah's defenders cite it a century later (Jer 26:18–19)." }
+      ],
+      empire: [{ l: "Assyria", w: "Sennacherib takes 46 fortified cities of Judah — and fails at Jerusalem." }],
+      events: [{ l: "701 · Sennacherib's Siege", w: "Hezekiah spreads the letter before the LORD; the angel strikes 185,000 in a night (2 Kings 19)." }]
+    },
+    distractors: [
+      { l: "Nahum", cat: "voices", w: "His Nineveh oracle comes ~650–612, under Manasseh and Josiah." },
+      { l: "Jeremiah", cat: "voices", w: "A century later — called in 627 to watch the south fall." },
+      { l: "Babylon", cat: "empire", w: "Merodach-baladan's envoys visit his sickbed — but Babylon's empire is a century off (2 Kings 20)." },
+      { l: "Egypt", cat: "empire", w: "The 'broken reed' the Rabshakeh mocked him for trusting (2 Kings 18:21)." },
+      { l: "722 · Samaria Falls", cat: "events", w: "Seven years before his accession, under his father Ahaz — close, and commonly misfiled here." },
+      { l: "612 · Nineveh Falls", cat: "events", w: "Assyria outlives him by 74 years; Nahum sees its end, Hezekiah does not." }
+    ] },
+
+  { name: "Josiah", dates: "640–609", kingdom: "Judah (South)", quality: "good", tease: "The boy king and the found Book.",
+    scene: "<strong>Jerusalem, 640–609.</strong> A book has been found in the temple, and the king has torn his robes (2 Kings 22). The most sweeping reform in Judah's history is underway. Assemble the briefing.",
+    reflection: "Four voices, the rediscovered Book, the most thorough reform in Judah's history — <strong>and 586 still comes.</strong> Josiah's reign is the proof that reform can be utterly real and still not avert judgment. Jeremiah ministers through both truths.",
+    groups: {
+      voices: [
+        { l: "Nahum", w: "Announcing Nineveh's doom (~650–612) while Josiah tears down its gods' altars." },
+        { l: "Zephaniah", w: "Hezekiah's great-great-grandson (~635–625) — the Day of the LORD, preached before the reform." },
+        { l: "Jeremiah", w: "Called in Josiah's 13th year (627) — the reform's young contemporary, and its mourner (2 Chr 35:25)." },
+        { l: "Habakkuk", w: "His watchtower dialogue (612–605) opens in this reign's final years." }
+      ],
+      empire: [
+        { l: "Assyria", w: "The dying superpower — Nineveh falls on Josiah's watch (612)." },
+        { l: "Egypt", w: "Necho marches north to prop up Assyria's remnant — and kills Josiah at Megiddo (609)." }
+      ],
+      events: [
+        { l: "612 · Nineveh Falls", w: "Nahum's prophecy fulfilled in Josiah's 28th year — the Assyrian terror ends." },
+        { l: "609 · Megiddo", w: "The reform-king dies intercepting Pharaoh; the kingdom never recovers." }
+      ]
+    },
+    distractors: [
+      { l: "Ezekiel", cat: "voices", w: "Deported in 597 and called in 593 — a child during the reform." },
+      { l: "Isaiah", cat: "voices", w: "Died generations earlier (~686) — though his scroll surely shaped the reform." },
+      { l: "Babylon", cat: "empire", w: "It takes Nineveh in his reign — but its grip on Judah begins at Carchemish (605), after his death." },
+      { l: "605 · Carchemish & Daniel", cat: "events", w: "Four years after Megiddo — his sons inherit it." },
+      { l: "586 · Jerusalem Falls", cat: "events", w: "The end his reform delayed but could not cancel." }
+    ] },
+
+  { name: "Jehoiakim", dates: "609–598", kingdom: "Judah (South)", quality: "bad", tease: "The king with the scribe's knife.",
+    scene: "<strong>Jerusalem, 609–598.</strong> Installed by Egypt, taxed for Egypt, then mastered by Babylon. In the temple courts a scroll is being read aloud — every warning Jeremiah has preached for twenty years (Jer 36). Assemble the briefing.",
+    reflection: "He heard the scroll read and cut it apart with a scribe's knife, column by column, feeding it to the brazier (Jer 36:23). <strong>The word survived the knife; the king did not survive the word.</strong> Jeremiah simply dictated it again — longer.",
+    groups: {
+      voices: [
+        { l: "Jeremiah", w: "The scroll Jehoiakim burned was his (Jer 36) — rewritten at once, with additions." },
+        { l: "Habakkuk", w: "Wrestling God over Babylon (612–605) exactly as Babylon becomes Judah's master." },
+        { l: "Daniel", w: "Deported in this reign's fourth year (605) — a teenager taken in the first wave (Dan 1)." }
+      ],
+      empire: [
+        { l: "Egypt", w: "Necho made him king and took his tribute (2 Kings 23:34–35) — until Carchemish." },
+        { l: "Babylon", w: "After Carchemish (605) he switched masters — then rebelled, fatally." }
+      ],
+      events: [
+        { l: "609 · Megiddo", w: "The battle that made him king — Necho deposed his brother Jehoahaz and installed him." },
+        { l: "605 · Carchemish & Daniel", w: "Nebuchadnezzar crushes Egypt; the first deportation follows — Daniel among the captives." }
+      ]
+    },
+    distractors: [
+      { l: "Ezekiel", cat: "voices", w: "Deported under his son Jehoiachin (597); called by the Chebar in 593." },
+      { l: "Zephaniah", cat: "voices", w: "His ministry sat under Josiah, before the reform (~635–625)." },
+      { l: "Assyria", cat: "empire", w: "Finished — Nineveh fell in 612, the year before his father died at Megiddo." },
+      { l: "597 · Second Deportation", cat: "events", w: "Months after his death — it is his son who surrenders." },
+      { l: "586 · Jerusalem Falls", cat: "events", w: "His brother Zedekiah's catastrophe, twelve years after his own death." }
+    ] },
+
+  { name: "Zedekiah", dates: "597–586", kingdom: "Judah (South)", quality: "bad", tease: "Eleven years of almost listening.",
+    scene: "<strong>Jerusalem, 597–586.</strong> A king installed by Babylon is listening to advisors urging rebellion — and summoning Jeremiah by night to ask for a word he will not obey by day (Jer 37–38). Assemble the briefing.",
+    reflection: "He kept asking Jeremiah for a word in secret while refusing it in public. <strong>Eleven years of almost-listening</strong>, and the watchman's warning became Lamentations. The slowest catastrophes are the ones with the most ignored briefings.",
+    groups: {
+      voices: [
+        { l: "Jeremiah", w: "Summoned secretly, jailed publicly (Jer 37–38) — he preached surrender and was called a traitor for it." },
+        { l: "Ezekiel", w: "Preaching the same verdict to the exiles in Babylon (593–571) — two prophets, one message, six hundred miles apart." },
+        { l: "Daniel", w: "Already serving in Nebuchadnezzar's court (605–535) while Zedekiah plots against him." }
+      ],
+      empire: [{ l: "Babylon", w: "Nebuchadnezzar made him king, renamed him, and finally blinded him at Riblah." }],
+      events: [
+        { l: "597 · Second Deportation", w: "The deportation that installed him — Jehoiachin surrendered; Ezekiel went with the captives." },
+        { l: "586 · Jerusalem Falls", w: "The end: walls breached, sons killed, eyes put out, temple burned." }
+      ]
+    },
+    distractors: [
+      { l: "Habakkuk", cat: "voices", w: "His question — 'why use Babylon?' — was asked by 605. Zedekiah lives inside the answer." },
+      { l: "Isaiah", cat: "voices", w: "A century gone — though his Babylon prophecy to Hezekiah (2 Kings 20:17) comes due now." },
+      { l: "Egypt", cat: "empire", w: "The rescue he gambled on — Jeremiah said Pharaoh's army would go home, and it did (Jer 37:7)." },
+      { l: "Assyria", cat: "empire", w: "Two empires ago — gone since 612." },
+      { l: "605 · Carchemish & Daniel", cat: "events", w: "Under his brother Jehoiakim — the first wave, not his." },
+      { l: "539 · Babylon Falls", cat: "events", w: "Babylon's own fall — forty-seven years after Jerusalem's." }
+    ] }
+];
+// ============================================================
+// CHALLENGE ENGINE (shared by Stand in the Year / Brief the King)
+// ============================================================
+const CAT_NAMES = { north: 'Israel', south: 'Judah', voices: 'Prophet', empire: 'Empire', events: 'Event' };
+const YEAR_GROUP_DEFS = [
+  { cat: 'north', label: 'The north throne — Israel' },
+  { cat: 'south', label: 'The south throne — Judah' },
+  { cat: 'voices', label: 'The voices you can hear' },
+  { cat: 'empire', label: 'The power at the gates' }
+];
+const KING_GROUP_DEFS = [
+  { cat: 'voices', label: 'Voices in his reign' },
+  { cat: 'empire', label: 'The empire at his door' },
+  { cat: 'events', label: 'What falls within his reign' }
+];
+
+function makeCtx(prefix) {
+  return {
+    cards: document.getElementById(prefix + 'Cards'),
+    stage: document.getElementById(prefix + 'Stage'),
+    scene: document.getElementById(prefix + 'Scene'),
+    groups: document.getElementById(prefix + 'Groups'),
+    tray: document.getElementById(prefix + 'Tray'),
+    trayWrap: document.getElementById(prefix + 'TrayWrap'),
+    status: document.getElementById(prefix + 'Status'),
+    controls: document.getElementById(prefix + 'Controls'),
+    results: document.getElementById(prefix + 'Results'),
+    back: document.getElementById(prefix + 'Back'),
+    reveal: document.getElementById(prefix + 'Reveal'),
+    clear: document.getElementById(prefix + 'Clear')
+  };
+}
+const standCtx = makeCtx('stand');
+const briefCtx = makeCtx('brief');
+let CH = null; // current challenge state
+
+function openChallenge(ctx, cfg, kind) {
+  const defs = kind === 'year' ? YEAR_GROUP_DEFS : KING_GROUP_DEFS;
+  const chips = [];
+  defs.forEach(d => {
+    (cfg.groups[d.cat] || []).forEach(e => chips.push({ label: e.l, why: e.w, cat: d.cat, correct: true, placed: false }));
+  });
+  cfg.distractors.forEach(d => chips.push({ label: d.l, why: d.w, cat: d.cat, correct: false, placed: false }));
+  shuffle(chips);
+  CH = { ctx, cfg, kind, defs, chips, revealed: false };
+  ctx.cards.style.display = 'none';
+  ctx.stage.style.display = 'block';
+  ctx.results.style.display = 'none';
+  ctx.results.innerHTML = '';
+  ctx.trayWrap.style.display = 'block';
+  ctx.controls.style.display = 'flex';
+  ctx.status.textContent = '';
+  ctx.scene.innerHTML = kind === 'year'
+    ? '<div class="scene-head">' + cfg.year + ' BC · ' + cfg.place + '</div><p>' + cfg.scene + '</p>'
+    : '<div class="scene-head">Briefing for the court of ' + cfg.name + ' <span style="color:var(--text-muted); font-size:0.95rem">(' + cfg.dates + ' BC · ' + cfg.kingdom + ')</span></div><p>' + cfg.scene + '</p>';
+  renderChallenge();
+  ctx.stage.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+function renderChallenge() {
+  const { ctx, cfg, defs, chips } = CH;
+  // Slot groups
+  ctx.groups.innerHTML = '';
+  defs.forEach(d => {
+    const need = (cfg.groups[d.cat] || []).length;
+    const placed = chips.filter(c => c.placed && c.cat === d.cat);
+    const g = document.createElement('div');
+    g.className = 'slot-group';
+    const h = document.createElement('h4');
+    h.innerHTML = d.label + ' <span class="need">' + placed.length + ' of ' + need + '</span>';
+    g.appendChild(h);
+    const slots = document.createElement('div');
+    slots.className = 'slots';
+    placed.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'slot-chip';
+      b.innerHTML = '<span>' + c.label + '</span><span class="x" aria-hidden="true">&times;</span>';
+      b.setAttribute('aria-label', 'Remove ' + c.label);
+      b.addEventListener('click', () => { c.placed = false; renderChallenge(); });
+      slots.appendChild(b);
+    });
+    for (let i = placed.length; i < need; i++) {
+      const s = document.createElement('div');
+      s.className = 'slot-empty';
+      s.textContent = '— open —';
+      slots.appendChild(s);
+    }
+    g.appendChild(slots);
+    ctx.groups.appendChild(g);
+  });
+  // Tray
+  ctx.tray.innerHTML = '';
+  chips.filter(c => !c.placed).forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.innerHTML = '<span>' + c.label + '</span><span class="cat">' + CAT_NAMES[c.cat] + '</span>';
+    b.addEventListener('click', () => {
+      const need = (cfg.groups[c.cat] || []).length;
+      const placedCount = chips.filter(x => x.placed && x.cat === c.cat).length;
+      if (placedCount >= need) {
+        CH.ctx.status.textContent = '"' + (CH.defs.find(d => d.cat === c.cat) || {}).label + '" is full — tap a placed name there to swap it out.';
+        return;
+      }
+      CH.ctx.status.textContent = '';
+      c.placed = true;
+      renderChallenge();
+    });
+    ctx.tray.appendChild(b);
+  });
+  if (!chips.some(c => !c.placed)) {
+    ctx.tray.innerHTML = '<span style="font-size:0.8rem; color:var(--text-dim); font-style:italic">Tray empty — everything is placed.</span>';
+  }
+}
+
+function revealChallenge() {
+  const { ctx, cfg, defs, chips, kind } = CH;
+  if (!chips.some(c => c.placed)) {
+    ctx.status.textContent = 'Place at least one name first — commit to a guess, then reveal.';
+    return;
+  }
+  CH.revealed = true;
+  ctx.status.textContent = '';
+  // Grade each group in place
+  ctx.groups.innerHTML = '';
+  defs.forEach(d => {
+    const corrects = (cfg.groups[d.cat] || []);
+    const placed = chips.filter(c => c.placed && c.cat === d.cat);
+    const g = document.createElement('div');
+    g.className = 'slot-group';
+    g.innerHTML = '<h4>' + d.label + '</h4>';
+    const box = document.createElement('div');
+    placed.forEach(c => {
+      const row = document.createElement('div');
+      if (c.correct) {
+        row.className = 'res ok';
+        row.innerHTML = '<strong>&#10003; ' + c.label + '</strong> — <span class="why">' + c.why + '</span>';
+      } else {
+        row.className = 'res no';
+        row.innerHTML = '<strong>&#10007; <span class="nm">' + c.label + '</span></strong> — <span class="why">' + c.why + '</span>';
+      }
+      box.appendChild(row);
+    });
+    corrects.forEach(cor => {
+      if (!placed.some(c => c.label === cor.l)) {
+        const row = document.createElement('div');
+        row.className = 'res miss';
+        row.innerHTML = '<strong>&#9675; Missed: ' + cor.l + '</strong> — <span class="why">' + cor.w + '</span>';
+        box.appendChild(row);
+      }
+    });
+    g.appendChild(box);
+    ctx.groups.appendChild(g);
+  });
+  ctx.trayWrap.style.display = 'none';
+  ctx.controls.style.display = 'none';
+  // Unplaced distractors still teach
+  const leftout = chips.filter(c => !c.placed && !c.correct);
+  let leftHTML = '';
+  if (leftout.length) {
+    leftHTML = '<div class="leftout"><h3>Rightly left in the tray</h3>' +
+      leftout.map(c => '<div class="res dim"><strong>' + c.label + '</strong> — <span class="why">' + c.why + '</span></div>').join('') + '</div>';
+  }
+  let pictureHTML = '';
+  if (kind === 'year') {
+    pictureHTML = '<div class="full-picture"><h3>The full picture</h3>' + snapshotHTML(cfg.year, events.find(e => e.year === cfg.year)) + '</div>';
+  }
+  const seeBtnLabel = kind === 'year' ? 'See ' + cfg.year + ' BC in Explore' : 'See his reign in Explore';
+  ctx.results.innerHTML =
+    '<div class="reflection"><strong>The watchman\'s reflection.</strong> ' + cfg.reflection + '</div>' +
+    pictureHTML + leftHTML +
+    '<div class="stage-controls">' +
+      '<button class="ghost-btn" id="chTryAgain" type="button">Try this one again</button>' +
+      '<button class="ghost-btn" id="chAnother" type="button">' + (kind === 'year' ? 'Choose another year' : 'Choose another king') + '</button>' +
+      '<button class="ghost-btn" id="chExplore" type="button">' + seeBtnLabel + '</button>' +
+    '</div>';
+  ctx.results.style.display = 'block';
+  document.getElementById('chTryAgain').addEventListener('click', () => openChallenge(ctx, cfg, kind));
+  document.getElementById('chAnother').addEventListener('click', () => closeStage(ctx));
+  document.getElementById('chExplore').addEventListener('click', () => {
+    setMode('explore');
+    if (kind === 'year') {
+      scrollToYear(cfg.year);
+      showSnapshot(cfg.year);
+    } else {
+      const king = (cfg.kingdom.indexOf('North') >= 0 ? northKings : southKings).find(k => k.name === cfg.name);
+      const mid = Math.round((king.start + king.end) / 2);
+      scrollToYear(mid);
+      const entry = barIndex[(cfg.kingdom.indexOf('North') >= 0 ? 'north' : 'south') + '|' + cfg.name];
+      if (entry) showFigureDetail(entry.fig, entry.kindLabel, entry.el);
+    }
+  });
+  ctx.results.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+}
+
+function closeStage(ctx) {
+  ctx.stage.style.display = 'none';
+  ctx.cards.style.display = 'grid';
+  CH = null;
+}
+
+// Wire stage buttons
+standCtx.back.addEventListener('click', () => closeStage(standCtx));
+briefCtx.back.addEventListener('click', () => closeStage(briefCtx));
+standCtx.reveal.addEventListener('click', revealChallenge);
+briefCtx.reveal.addEventListener('click', revealChallenge);
+standCtx.clear.addEventListener('click', () => { if (CH) { CH.chips.forEach(c => c.placed = false); CH.ctx.status.textContent = ''; renderChallenge(); } });
+briefCtx.clear.addEventListener('click', () => { if (CH) { CH.chips.forEach(c => c.placed = false); CH.ctx.status.textContent = ''; renderChallenge(); } });
+
+// Year cards
+YEAR_CHALLENGES.forEach(cfg => {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'pick-card';
+  card.innerHTML = (cfg.badge ? '<span class="badge">' + cfg.badge + '</span>' : '') +
+    '<div class="yr">' + cfg.year + ' BC</div><div class="place">' + cfg.place + '</div><div class="tease">' + cfg.tease + '</div>';
+  card.addEventListener('click', () => openChallenge(standCtx, cfg, 'year'));
+  standCtx.cards.appendChild(card);
+});
+
+// King cards
+KING_CHALLENGES.forEach(cfg => {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'pick-card';
+  card.innerHTML =
+    '<div class="yr" style="font-size:1.25rem">' + cfg.name + '</div>' +
+    '<div class="place"><span class="qdot" style="background:var(--' + cfg.quality + ')"></span>' + cfg.dates + ' BC · ' + cfg.kingdom + '</div>' +
+    '<div class="tease">' + cfg.tease + '</div>';
+  card.addEventListener('click', () => openChallenge(briefCtx, cfg, 'king'));
+  briefCtx.cards.appendChild(card);
+});
+
+// ============================================================
+// THE WALK — 12 stops (graft from candidate C)
+// ============================================================
+const WALK = [
+  { mid: 924, yr: '931 BC', title: 'The Kingdom Tears in Two',
+    focus: ['N:Jeroboam I', 'S:Rehoboam', 'EV:931', 'E:0'],
+    who: '<strong>Rehoboam</strong> on Judah’s throne; <strong>Jeroboam I</strong> crowned by the ten breakaway tribes; Egypt fading in the band below.',
+    what: 'Solomon dies. At Shechem, Rehoboam refuses to lighten the yoke and ten tribes walk out (1 Kings 12). Jeroboam sets up golden calves at Bethel and Dan so his people never look back toward Jerusalem.',
+    so: 'One covenant people becomes two kingdoms — which is why this chart needs two royal tracks. Watch the top track from here on: nineteen kings will follow Jeroboam, and not one bar will be green.',
+    counsel: 'The national catastrophe began as one man rejecting wise counsel in a single conversation. Most collapses start small, and relational.' },
+
+  { mid: 843, yr: '841 BC', title: 'Jehu’s Purge',
+    focus: ['N:Jehu', 'N:Joram', 'S:Ahaziah', 'S:Athaliah', 'P:Obadiah', 'EV:841'],
+    who: '<strong>Jehu</strong>, anointed at Elisha’s word; <strong>Joram</strong> of Israel and <strong>Ahaziah</strong> of Judah, both dead by sunset; <strong>Athaliah</strong> seizing Judah’s throne; <strong>Obadiah</strong> (on the early dating) thundering against Edom.',
+    what: 'One coup ends the Omride line: Jezebel, the Baal prophets, and two kings fall in a day. In the South, Athaliah slaughters the royal seed — the line of David survives as one hidden baby, Joash, in a temple nursery.',
+    so: 'Jehu’s bar is the North’s only non-red, non-grey bar — <em>mixed</em>, not good: God praises his purge and indicts his calf-worship in back-to-back verses (2 Kings 10:30–31). Meanwhile the Messianic promise hangs by a six-year-old thread.',
+    counsel: 'Jehu is the standing case study that zeal against someone else’s idol can coexist comfortably with devotion to your own.' },
+
+  { mid: 760, yr: '760–750 BC', title: 'Golden Rot — Amos &amp; Hosea Together',
+    focus: ['N:Jeroboam II', 'S:Uzziah', 'P:Amos', 'P:Hosea', 'P:Jonah', 'EV:760'],
+    who: '<strong>Jeroboam II</strong> at the height of northern power; <strong>Uzziah</strong> strong in Judah; and on the gold track — look — <strong>Amos</strong> and <strong>Hosea</strong>, overlapping. <strong>Jonah</strong> has just returned from Nineveh.',
+    what: 'Borders near-Solomonic, markets full, shrines crowded — and God sends a southern shepherd and a betrayed husband into the same prosperous, rotting kingdom in the same decade. Amos dates himself “two years before the earthquake” (Amos 1:1) that people still remembered 250 years later (Zech 14:5).',
+    so: '<em>Hosea and Amos were preaching in the same room</em> — same kingdom, same king, same decade. The writing prophets are not free-floating voices; they are contemporaries of specific kings, specific crises, and each other.',
+    counsel: 'Two postures for one crisis: Amos confronts Israel’s sin from outside; Hosea bleeds with it from inside his own wrecked marriage. Truth-teller and fellow-sufferer are both prophetic.' },
+
+  { mid: 745, yr: '745 BC', title: 'The Ground Moves — Tiglath-Pileser III',
+    focus: ['N:Menahem', 'S:Jotham', 'P:Hosea', 'P:Isaiah', 'P:Micah', 'EV:745', 'E:2', 'TG:745', 'TG:612', 'TG:605', 'TG:539'],
+    who: '<strong>Tiglath-Pileser III</strong> taking Assyria’s throne; <strong>Menahem</strong> buying survival with 1,000 talents of silver; <strong>Hosea</strong> mid-ministry; <strong>Isaiah</strong> called in 740; <strong>Micah</strong> from 735.',
+    what: 'Watch the bottom band: at 745 it turns Assyrian red. Within ten years of that color change, Isaiah and Micah are both called — joining Hosea, who now watches the threat he warned about take shape.',
+    so: '<em>Watch the prophets cluster where the empire band changes color.</em> The dashed gold guide lines mark all four places the band breaks — Assyria rises, Assyria falls, Babylon rises, Babylon falls. Imperial transition is prophetic surge: when the ground moves under God’s people, God sends interpreters. You will see this twice more before the walk ends.',
+    counsel: 'God’s word concentrates exactly where people feel least safe. Crisis is where counsel gets sent, not where it gets withdrawn.' },
+
+  { mid: 722, yr: '722 BC', title: 'Samaria Falls',
+    focus: ['N:Hoshea', 'S:Ahaz', 'S:Hezekiah', 'P:Hosea', 'P:Isaiah', 'P:Micah', 'EV:722', 'E:2'],
+    who: '<strong>Hoshea</strong>, Israel’s last king, in Assyrian chains; <strong>Ahaz</strong> handing Judah to idols as <strong>Hezekiah</strong> rises; <strong>Hosea</strong>, <strong>Isaiah</strong>, and <strong>Micah</strong> all still preaching.',
+    what: 'Three years of siege, then the city falls to Shalmaneser V (Sargon II later claimed the conquest). Deportees out, foreigners in — the origin of the Samaritans (2 Kings 17). Look at the top track: it simply stops.',
+    so: 'Two hundred nine years, nineteen kings, zero good ones — and the track ends. Hosea preached some forty years through the whole death-spiral, to the end. From Judah, Micah watched and said: you are next.',
+    counsel: 'Hosea is the counselor who stays — four decades with a people who never improved — because covenant love is not outcome-contingent.' },
+
+  { mid: 702, yr: '701 BC', title: 'Sennacherib at the Gates',
+    focus: ['S:Hezekiah', 'P:Isaiah', 'P:Micah', 'EV:701', 'E:2'],
+    who: '<strong>Hezekiah</strong>, the reformer; Sennacherib outside the walls with the army that erased Samaria; <strong>Isaiah</strong> at the king’s side; <strong>Micah</strong>’s warnings still ringing.',
+    what: 'The angel of the LORD strikes 185,000 in a night (2 Kings 19); Sennacherib’s own annals concede that Jerusalem stood. The one moment on this chart when the empire’s color does not swallow the city.',
+    so: 'Judah will outlive Israel by 136 years, and the chart shows why it is not luck: green bars. A handful of kings who listened to prophets instead of imprisoning them.',
+    counsel: 'Hezekiah took the enemy’s letter and “spread it before the LORD” — the Old Testament’s picture of carrying the worst document in your life straight into prayer.' },
+
+  { mid: 630, yr: '~630 BC', title: 'Josiah’s Reform &amp; Zephaniah’s Alarm',
+    focus: ['S:Josiah', 'P:Zephaniah', 'P:Nahum', 'P:Jeremiah', 'E:2'],
+    who: '<strong>Josiah</strong>, crowned at eight; <strong>Zephaniah</strong> — royal blood himself — preaching before the reform; <strong>Nahum</strong> counting down Nineveh’s last years; <strong>Jeremiah</strong>, called young in 627.',
+    what: 'The Book of the Law surfaces in the temple (622) and Josiah tears down what Manasseh built. Zephaniah’s “Day of the LORD” preaching is the most concentrated in the Old Testament; Nahum promises that the red band below is about to end.',
+    so: 'The last green bar on the chart. Note the order: Zephaniah’s alarm comes <em>before</em> Josiah’s reform — and three prophets are already in position as the empire band prepares to break again.',
+    counsel: 'Zephaniah models confrontation as a form of hope: you only bother warning people while change is still possible.' },
+
+  { mid: 606, yr: '605 BC', title: 'One Catastrophe, Three Books',
+    focus: ['S:Jehoiakim', 'P:Jeremiah', 'P:Habakkuk', 'P:Daniel', 'EV:612', 'EV:609', 'EV:605', 'E:2', 'E:3', 'E:4'],
+    who: '<strong>Jeremiah</strong>, preaching since his call in 627, twenty more years still to go; <strong>Habakkuk</strong> wrestling with God’s choice of Babylon; <strong>Daniel</strong> — a teenager — deported in a captive column; <strong>Jehoiakim</strong> burning scrolls.',
+    what: 'Nineveh falls (612). Josiah dies at Megiddo (609). Nebuchadnezzar crushes Egypt at Carchemish and takes the first captives (605). The empire band changes color twice in seven years.',
+    so: '<em>Three voices, one catastrophe — and their books begin within a few years of each other</em>: Jeremiah the preacher inside it, Habakkuk the wrestler underneath it, Daniel the exile carried off by it. The prophets cluster, again, exactly where the band breaks.',
+    counsel: 'One crisis, three ministries: confrontation (Jeremiah), honest lament (Habakkuk), faithful presence inside a pagan system (Daniel). Crisis care is not one-size-fits-all.' },
+
+  { mid: 588, yr: '586 BC', title: 'Jerusalem Falls',
+    focus: ['S:Zedekiah', 'P:Jeremiah', 'P:Ezekiel', 'P:Daniel', 'EV:597', 'EV:586', 'E:4'],
+    who: '<strong>Zedekiah</strong>, Judah’s last king, blinded at Riblah; <strong>Jeremiah</strong> weeping inside the walls; <strong>Ezekiel</strong> with the exiles by the Chebar; <strong>Daniel</strong> in the Babylonian civil service.',
+    what: 'Nebuchadnezzar burns the temple and the city. The second royal track ends. Lamentations is written — it is what Jeremiah said the year the temple burned.',
+    so: 'Both thrones are gone — and the gold track keeps going. Kings fail and tracks end; the word of the LORD does not. (On the later conservative dating, Obadiah’s oracle against gloating Edom lands here too — note his dashed ghost bar.)',
+    counsel: 'Lamentations is grief given form — five structured poems for an unstructurable loss. Helping sorrow find words is pastoral work, not weakness.' },
+
+  { mid: 580, yr: '593–571 BC', title: 'Voices in Exile',
+    focus: ['P:Ezekiel', 'P:Daniel', 'E:4'],
+    who: '<strong>Ezekiel</strong> by the Chebar canal among the deportees; <strong>Daniel</strong> serving in the empire’s court. No kings left to highlight — look at the two empty royal tracks above the gold one.',
+    what: 'Ezekiel acts out the siege, sees the glory leave the temple — and later return. Daniel interprets the dreams of the king who burned Jerusalem, and keeps his window open toward it.',
+    so: 'Ministry continues with no temple, no king, no land: exile is where Israel learned that God’s presence is not building-dependent. (Daniel sits among the Writings in the Hebrew canon — court seer more than commissioned preacher; tap his bar for the note.)',
+    counsel: 'Ezekiel was told he would “be a sign” — his life, including the loss of his wife, became the message. Sometimes presence embodies what words cannot.' },
+
+  { mid: 527, yr: '538–516 BC', title: 'Return &amp; Rebuild',
+    focus: ['P:Daniel', 'P:Haggai', 'P:Zechariah', 'EV:539', 'EV:538', 'EV:516', 'E:5'],
+    who: 'Belshazzar at his feast; <strong>Daniel</strong>, now in his eighties, reading the handwriting on the wall; then <strong>Haggai</strong> — four dated sermons in four months — and <strong>Zechariah</strong> with his eight night visions, preaching side by side to discouraged returnees.',
+    what: 'Babylon falls in a night (539, Dan 5); within a year Cyrus decrees the return (538, Ezra 1) — the band below turns Persian, the last color change on the chart. Sixteen years home and the temple is still rubble; two prophets restart the build in a single year, and it is finished in 516 — almost exactly seventy years after it burned (Ezra 6).',
+    so: 'One more time, watch what a band change summons on the gold track. And note the pairing: a second same-room pair, like Amos and Hosea two centuries before — but the post-exilic prophets fight a different enemy. Not idolatry now — apathy. New empire, new diagnosis.',
+    counsel: 'Haggai’s “Is it time for you to live in paneled houses while my house lies in ruins?” confronts drift, not rebellion. Most counseling addresses drift.' },
+
+  { mid: 'end', yr: '~430 BC', title: 'Malachi and the Coming Silence',
+    focus: ['P:Malachi', 'EV:458', 'EV:445', 'E:5', 'BRIDGE'],
+    who: '<strong>Malachi</strong>, the last voice on the gold track; Ezra and Nehemiah’s reforms in the recent background.',
+    what: 'Tired priests, broken marriages, withheld tithes — a people answering “I have loved you, says the LORD” with “How have you loved us?” Then the track ends. Four hundred years of prophetic silence follow.',
+    so: 'The chart does not stop — look right. The dimmed, compressed tail after Malachi carries the silent centuries: Alexander, the Maccabees, Rome, Herod — and at the end of it, Bethlehem and a cross. Malachi’s last page promises Elijah before the great day; the next prophetic voice will be John the Baptist, announcing the One every gold bar on this chart leans toward. Tap any card in the tail.',
+    counsel: 'The prophets were not fortune-tellers; they were pastors of catastrophe. When you sit with a counselee in the worst week of their life, you are doing what these voices did — speaking God’s word into a moment when the world is ending.' }
+];
+
+let tourIdx = 0;
+const tourCard = document.getElementById('tourCard');
+const tourDots = document.getElementById('tourDots');
+const tourPrev = document.getElementById('tourPrev');
+const tourNext = document.getElementById('tourNext');
+WALK.forEach((s, i) => {
+  const d = document.createElement('button');
+  d.type = 'button';
+  d.className = 'tour-dot';
+  d.setAttribute('aria-label', 'Go to stop ' + (i + 1) + ': ' + s.yr);
+  d.addEventListener('click', () => gotoStop(i));
+  tourDots.appendChild(d);
+});
+
+function clearFocusMarks() {
+  document.querySelectorAll('.tour-focus').forEach(el => el.classList.remove('tour-focus'));
+}
+
+function gotoStop(i) {
+  tourIdx = Math.max(0, Math.min(WALK.length - 1, i));
+  const stop = WALK[tourIdx];
+  clearFocusMarks();
+  stop.focus.forEach(key => (refs[key] || []).forEach(el => el.classList.add('tour-focus')));
+  if (stop.mid === 'end') {
+    scrollEl.scrollTo({ left: scrollEl.scrollWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+  } else {
+    scrollToYear(stop.mid);
+  }
+  document.getElementById('tourStepLabel').textContent = 'Walk the Kingdoms · stop ' + (tourIdx + 1) + ' of ' + WALK.length;
+  document.getElementById('tourTitle').innerHTML = '<span class="ty">' + stop.yr + '</span>' + stop.title;
+  document.getElementById('tourWho').innerHTML = stop.who;
+  document.getElementById('tourWhat').innerHTML = stop.what;
+  document.getElementById('tourSo').innerHTML = stop.so;
+  document.getElementById('tourCounsel').innerHTML = '<span class="ck">Counseling bridge</span>' + stop.counsel;
+  tourPrev.disabled = tourIdx === 0;
+  tourNext.textContent = tourIdx === WALK.length - 1 ? 'Finish ✦' : 'Next →';
+  Array.prototype.forEach.call(tourDots.children, (d, j) => {
+    d.className = 'tour-dot' + (j < tourIdx ? ' done' : '') + (j === tourIdx ? ' now' : '');
+  });
+}
+
+function finishWalk() {
+  setMode('explore');
+  exploreDetail.classList.remove('empty');
+  exploreDetail.innerHTML =
+    '<div class="detail-header"><div class="detail-title">You walked 931 BC → the manger</div>' +
+    '<div class="detail-meta"><span class="tag">Walk complete</span> The chart is now yours</div></div>' +
+    '<div class="detail-body">Explore freely: tap any bar for its entry, tap any <strong>open spot</strong> for a who-was-alive snapshot (your tap also drops a comparison pin — two pins set two years side by side on the bench below). Then try <strong>Stand in the Year</strong> — name who is there before you look — and <strong>Brief the King</strong>. The counseling bridge waits below the chart.</div>';
+}
+
+tourPrev.addEventListener('click', () => gotoStop(tourIdx - 1));
+tourNext.addEventListener('click', () => { tourIdx === WALK.length - 1 ? finishWalk() : gotoStop(tourIdx + 1); });
+document.getElementById('tourSkip').addEventListener('click', () => setMode('explore'));
+
+// ============================================================
+// MODE BAR
+// ============================================================
+const exploreSection = document.getElementById('exploreSection');
+const standSection = document.getElementById('standSection');
+const briefSection = document.getElementById('briefSection');
+const exploreTools = document.getElementById('exploreTools');
+const jumpBar = document.getElementById('jumpBar');
+const ahaBanner = document.getElementById('ahaBanner');
+const BANNERS = {
+  walk: 'A guided walk — <strong>twelve stops</strong> from the tearing of the kingdom (931 BC) to the last prophetic word (~430) and the silence that follows. <strong>Next</strong> or the arrow keys move between stops; <strong>Esc</strong> drops you into free exploration at any time.',
+  explore: 'It is <strong>722 BC</strong> — Samaria is falling, and <strong>Hosea, Isaiah, and Micah are all preaching at this very hour</strong> — tap <strong>722</strong> above to stand there. For Amos and Hosea side by side, tap <strong>753</strong>. To compare two years, tap two open spots on the chart.',
+  stand: 'Take the watchman’s post: choose a year, name who is there <strong>before you look</strong>, then reveal. Start with <strong>722 BC</strong>.',
+  brief: 'Choose a king and assemble the briefing a court prophet would carry — <strong>who confronted him, who stood at his door, what fell on his watch</strong>.'
+};
+
+function setMode(mode) {
+  curMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  const chartVisible = (mode === 'walk' || mode === 'explore');
+  exploreSection.style.display = chartVisible ? 'block' : 'none';
+  standSection.style.display = mode === 'stand' ? 'block' : 'none';
+  briefSection.style.display = mode === 'brief' ? 'block' : 'none';
+  exploreTools.style.display = mode === 'explore' ? 'block' : 'none';
+  jumpBar.style.display = mode === 'explore' ? 'flex' : 'none';
+  tourCard.classList.toggle('active', mode === 'walk');
+  document.body.classList.toggle('touring', mode === 'walk');
+  ahaBanner.innerHTML = BANNERS[mode];
+  if (mode === 'walk') gotoStop(tourIdx);
+  else clearFocusMarks();
+}
+document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+// ============================================================
+// GLOBAL KEYBOARD: walk arrows, Escape everywhere
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    hideTooltip();
+    if (curMode === 'walk') { setMode('explore'); return; }
+    if (curMode === 'stand' && CH && CH.ctx === standCtx) { closeStage(standCtx); return; }
+    if (curMode === 'brief' && CH && CH.ctx === briefCtx) { closeStage(briefCtx); return; }
+    return;
+  }
+  if (curMode !== 'walk') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); gotoStop(Math.min(WALK.length - 1, tourIdx + 1)); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); gotoStop(Math.max(0, tourIdx - 1)); }
+});
+
+// ============================================================
+// EXPAND (fullscreen, iframe-safe: wrapped, hidden if unavailable)
+// ============================================================
+const expandBtn = document.getElementById('expandBtn');
+if (!document.documentElement.requestFullscreen) {
+  expandBtn.style.display = 'none';
+} else {
+  expandBtn.addEventListener('click', () => {
+    try {
+      if (document.fullscreenElement) {
+        const p = document.exitFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      } else {
+        const p = document.documentElement.requestFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      }
+    } catch (err) { /* fullscreen unavailable in this embed */ }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const fs = !!document.fullscreenElement;
+    expandBtn.innerHTML = fs ? '&#10005; Exit' : '&#x26F6; Expand';
+    expandBtn.setAttribute('aria-label', fs ? 'Exit fullscreen' : 'Expand to fullscreen');
+  });
+}
+
+// ============================================================
+// READ THIS TIMELINE AS TEXT (screen-reader-complete equivalent)
+// ============================================================
+(function buildTextVersion() {
+  const body = document.getElementById('textVersionBody');
+  const qWord = { good: 'good', bad: 'evil', mixed: 'mixed', brief: 'brief / usurper' };
+  function kingList(arr) {
+    return '<ul>' + arr.map(k =>
+      '<li><strong>' + k.name + '</strong> — ' + dateRange(k) + ' — ' + qWord[k.quality] + '. ' + k.fact + '</li>').join('') + '</ul>';
+  }
+  let html = '';
+  html += '<h3>Northern kingdom (Israel) — 19 kings, Thiele’s chronology</h3>' + kingList(northKings);
+  html += '<h3>Southern kingdom (Judah) — 20 kings</h3>' + kingList(southKings);
+  html += '<h3>Writing prophets — 16</h3><ul>' + prophets.map(p =>
+    '<li><strong>' + p.name + '</strong> — ' + dateRange(p) +
+    (p.altStart ? ' (alternative conservative dating ' + p.altStart + '–' + p.altEnd + ' BC)' : '') +
+    ' — to ' + p.audience + ' — anchor ' + p.anchor + '. ' + p.fact +
+    (p.canonNote ? ' ' + p.canonNote : '') + '</li>').join('') + '</ul>';
+  html += '<h3>Empire sequence — 6 windows of dominance</h3><ol>' + empires.map(e =>
+    '<li><strong>' + e.name + '</strong> — ' + e.start + '–' + e.end + ' BC. ' + e.note + '</li>').join('') + '</ol>';
+  html += '<h3>Events — 20</h3><ul>' + events.map(e =>
+    '<li><strong>' + e.year + ' BC — ' + e.label + (e.major ? ' (major)' : '') + '.</strong> ' + e.note + '</li>').join('') + '</ul>';
+  html += '<h3>After Malachi — the bridge to the New Testament (compressed on the chart)</h3><ul>' + ntBridge.map(e =>
+    '<li><strong>' + e.year + ' ' + e.era + ' — ' + e.label + '.</strong> ' + e.note + '</li>').join('') + '</ul>';
+  html += '<p>Chronology: Thiele (<em>The Mysterious Numbers of the Hebrew Kings</em>), with McFall’s refinements; dates BC unless marked AD. Debated datings (Obadiah, Joel) are shown as alternatives within conservative scholarship.</p>';
+  body.innerHTML = html;
+})();
+
+// ============================================================
+// INIT — Walk is the default landing mode.
+// Deep links: #walk[=stop], #explore[=YEAR | =Y1,Y2 | =bridge], #stand[=year], #brief[=king]
+// ============================================================
+scrollEl.scrollLeft = Math.max(0, bcToX(722) - scrollEl.clientWidth / 2);
+showSnapshot(722, events.find(e => e.year === 722));
+renderBench();
+drawPins();
+
+(function handleHash() {
+  const h = decodeURIComponent((location.hash || '').slice(1));
+  const [mode, arg] = h.split('=');
+  if (mode === 'explore') {
+    setMode('explore');
+    if (arg === 'bridge') {
+      scrollEl.scrollTo({ left: scrollEl.scrollWidth, behavior: 'auto' });
+      showBridgeDetail(ntBridge[0]);
+    } else if (arg && arg.indexOf(',') > -1) {
+      const parts = arg.split(',').map(s => parseInt(s, 10)).filter(n => !isNaN(n)).map(clampYear);
+      if (parts[0] !== undefined) pins[0] = parts[0];
+      if (parts[1] !== undefined && parts[1] !== parts[0]) pins[1] = parts[1];
+      drawPins();
+      renderBench();
+      if (pins[1] !== null) {
+        scrollEl.scrollLeft = Math.max(0, bcToX(pins[1]) - scrollEl.clientWidth / 2);
+        showSnapshot(pins[1]);
+      }
+    } else if (arg && !isNaN(parseInt(arg, 10))) {
+      const y = clampYear(parseInt(arg, 10));
+      scrollEl.scrollLeft = Math.max(0, bcToX(y) - scrollEl.clientWidth / 2);
+      showSnapshot(y);
+    }
+  } else if (mode === 'stand') {
+    setMode('stand');
+    if (arg) {
+      const cfg = YEAR_CHALLENGES.find(c => String(c.year) === arg);
+      if (cfg) openChallenge(standCtx, cfg, 'year');
+    }
+  } else if (mode === 'brief') {
+    setMode('brief');
+    if (arg) {
+      const cfg = KING_CHALLENGES.find(c => c.name.toLowerCase() === arg.toLowerCase());
+      if (cfg) openChallenge(briefCtx, cfg, 'king');
+    }
+  } else if (mode === 'walk' && arg && !isNaN(parseInt(arg, 10))) {
+    tourIdx = Math.max(0, Math.min(WALK.length - 1, parseInt(arg, 10) - 1));
+    setMode('walk');
+  } else {
+    setMode('walk'); // default landing: the walk, stop 1
+  }
+})();
+</script>
+</body>
+</html>
