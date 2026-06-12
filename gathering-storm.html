@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Gathering Storm — The Geography of the Prophets</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0f1114; --surface:#1a1d23; --surface-2:#22262e; --border:#2a2d35;
+    --text:#e8e4df; --text-muted:#8a8580; --text-dim:#585550; --accent:#d4a853;
+    --good:#3a8a5c; --bad:#b5442d; --mixed:#c69f3c; --brief:#5a6a7a;
+    --egypt:#c9a44a; --aram:#8a5640; --assyria:#a03830; --babylon:#6b4380; --persia:#3a7a8a;
+    --sea:#15222e; --land:#171b18; --river:#28455c;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:var(--bg); color:var(--text);
+    font-family:'Source Sans Pro',sans-serif; font-weight:300; min-height:100vh;
+    overflow-x:hidden;
+  }
+  .container { max-width:1020px; margin:0 auto; padding:30px 18px 56px; position:relative; }
+
+  header { text-align:center; margin-bottom:18px; }
+  header .deck {
+    font-family:'Cormorant Garamond',serif; font-size:1.02rem; color:var(--accent);
+    letter-spacing:0.16em; text-transform:uppercase; margin:2px 0 3px; font-weight:600;
+  }
+  header .companion { font-size:0.72rem; color:var(--text-dim); margin-bottom:9px; letter-spacing:0.04em; }
+  header .companion em { font-style:italic; color:var(--text-muted); }
+
+  .expand-btn {
+    position:absolute; top:8px; right:16px; z-index:20;
+    background:var(--surface); border:1px solid var(--border); color:var(--text-muted);
+    font-family:'Source Sans Pro',sans-serif; font-size:0.72rem; padding:8px 12px;
+    min-height:44px; border-radius:8px; cursor:pointer;
+  }
+  .expand-btn:hover { border-color:var(--accent); color:var(--text); }
+  header h1 {
+    font-family:'Cormorant Garamond',serif; font-weight:700;
+    font-size:clamp(1.7rem,4vw,2.5rem); letter-spacing:0.02em; margin-bottom:6px;
+  }
+  header h1 span { color:var(--accent); }
+  header .subtitle {
+    font-size:0.92rem; color:var(--text-muted); max-width:760px; margin:0 auto; line-height:1.6;
+  }
+  header .subtitle strong { color:var(--text); font-weight:600; }
+
+  /* Toolbar: play + jump chips + dating toggle */
+  .toolbar {
+    display:flex; justify-content:center; align-items:center; gap:7px; flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  .chip {
+    background:var(--surface); border:1px solid var(--border); color:var(--text-muted);
+    font-family:'Source Sans Pro',sans-serif; font-size:0.76rem; padding:9px 12px;
+    min-height:44px; border-radius:16px; cursor:pointer; transition:all .15s ease;
+    letter-spacing:0.02em;
+  }
+  .chip:hover { border-color:var(--accent); color:var(--text); background:var(--surface-2); }
+  .chip .yr { color:var(--accent); font-weight:600; margin-right:4px; font-variant-numeric:tabular-nums; }
+  .chip-play {
+    background:linear-gradient(160deg,#d4a853,#b08838); border:none; color:#14110a;
+    font-weight:700; letter-spacing:0.06em; text-transform:uppercase; font-size:0.76rem;
+  }
+  .chip-play:hover { color:#14110a; box-shadow:0 3px 14px rgba(212,168,83,0.35); }
+  button:focus-visible, [role="button"]:focus-visible, [role="slider"]:focus-visible,
+  summary:focus-visible, .handle:focus-visible {
+    outline:2px solid var(--accent); outline-offset:2px;
+  }
+
+  /* ===== Watch the Storm — guided tour ===== */
+  body.touring .toolbar, body.touring .narration, body.touring .scrubber,
+  body.touring .legend { display:none; }
+  body.touring .readout .hint { display:none; }
+  body.touring #pinsLayer > g:not(.tour-focus):not(.off) { opacity:0.15; }
+  body.touring #thronesLayer > g:not(.tour-focus):not(.off) { opacity:0.15 !important; }
+  body.touring #sitesLayer > g:not(.tour-focus) { opacity:0.3; }
+
+  .tour-card {
+    display:none; margin-top:12px; background:var(--surface);
+    border:1px solid var(--accent); border-radius:8px; padding:18px 20px;
+    box-shadow:0 6px 24px rgba(212,168,83,0.08);
+  }
+  body.touring .tour-card { display:block; }
+  .tour-step-label {
+    font-family:'Cormorant Garamond',serif; font-size:0.72rem; color:var(--accent);
+    text-transform:uppercase; letter-spacing:0.14em; font-weight:600; margin-bottom:4px;
+  }
+  .tour-title {
+    font-family:'Cormorant Garamond',serif; font-size:1.42rem; font-weight:700;
+    margin-bottom:12px; line-height:1.2;
+  }
+  .tour-title .ty { color:var(--accent); margin-right:8px; font-variant-numeric:tabular-nums; }
+  .tour-row { display:grid; grid-template-columns:96px 1fr; gap:10px; margin-bottom:9px; }
+  .tour-k {
+    font-size:0.62rem; font-weight:700; color:var(--text-dim); text-transform:uppercase;
+    letter-spacing:0.12em; padding-top:4px; text-align:right;
+  }
+  .tour-v { font-size:0.9rem; color:var(--text-muted); line-height:1.6; }
+  .tour-v strong { color:var(--text); font-weight:600; }
+  .tour-v em { color:var(--accent); font-style:normal; font-weight:600; }
+  .tour-counsel {
+    margin:12px 0; padding:10px 12px; background:rgba(212,168,83,0.08);
+    border-left:3px solid var(--accent); border-radius:0 4px 4px 0;
+    font-size:0.84rem; color:var(--text-muted); line-height:1.6;
+  }
+  .tour-counsel .ck {
+    display:block; font-size:0.62rem; font-weight:700; color:var(--text-dim);
+    text-transform:uppercase; letter-spacing:0.12em; margin-bottom:3px;
+  }
+  .tour-nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .tour-nav .tnav {
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    font-family:'Source Sans Pro',sans-serif; font-size:0.82rem; font-weight:600;
+    padding:10px 18px; min-height:44px; border-radius:8px; cursor:pointer;
+  }
+  .tour-nav .tnav:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  .tour-nav .tnav:disabled { opacity:0.35; cursor:default; }
+  #tourNext { background:linear-gradient(160deg,#d4a853,#b08838); color:#14110a; border:none; }
+  #tourNext:hover:not(:disabled) { color:#14110a; box-shadow:0 3px 14px rgba(212,168,83,0.35); }
+  .tour-dots { display:flex; gap:2px; flex-wrap:wrap; }
+  .tour-dot {
+    width:22px; height:22px; border-radius:50%; border:none; cursor:pointer;
+    background:var(--border); background-clip:content-box; padding:7px;
+  }
+  .tour-dot.done { background-color:rgba(212,168,83,0.45); }
+  .tour-dot.now { background-color:var(--accent); }
+  .tour-exit {
+    margin-left:auto; background:none; border:none; color:var(--text-muted);
+    font-family:'Source Sans Pro',sans-serif; font-size:0.78rem; cursor:pointer;
+    min-height:44px; padding:8px 6px;
+  }
+  .tour-exit:hover { color:var(--accent); }
+  .tour-hint { font-size:0.7rem; color:var(--text-dim); margin-top:8px; line-height:1.5; }
+
+  /* ===== Read this map as text ===== */
+  .text-version {
+    margin-top:18px; background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; padding:14px 20px;
+  }
+  .text-version summary {
+    cursor:pointer; font-family:'Cormorant Garamond',serif; font-size:1rem; font-weight:600;
+    color:var(--accent); letter-spacing:0.02em;
+  }
+  .text-version h3 {
+    font-family:'Cormorant Garamond',serif; font-size:1rem; font-weight:600; color:var(--accent);
+    margin:16px 0 6px;
+  }
+  .text-version ul, .text-version ol { margin:0 0 6px 22px; }
+  .text-version li { font-size:0.82rem; color:var(--text-muted); line-height:1.6; margin-bottom:4px; }
+  .text-version li strong { color:var(--text); font-weight:600; }
+  .text-version li em { color:var(--accent); font-style:normal; font-weight:600; }
+  .text-version p { font-size:0.82rem; color:var(--text-muted); line-height:1.6; margin-top:6px; }
+
+  /* Map stage */
+  .map-stage {
+    position:relative; background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; overflow:hidden;
+  }
+  #map { display:block; width:100%; height:auto; background:var(--land); }
+  .geo-label { font-family:'Source Sans Pro',sans-serif; font-size:13px; fill:var(--text-muted); }
+  .region-label {
+    font-family:'Cormorant Garamond',serif; font-size:16px; fill:var(--text-dim);
+    letter-spacing:0.18em; font-style:italic;
+  }
+  .site-dot { fill:#aeb4bc; }
+  .site-dot.minor { fill:#6a7076; }
+  .site-hit { fill:transparent; cursor:pointer; }
+  .site-g:hover .site-dot, .site-g:focus .site-dot { fill:var(--accent); }
+  .pin-label {
+    font-family:'Source Sans Pro',sans-serif; font-size:13.5px; font-weight:700; fill:var(--accent);
+    paint-order:stroke; stroke:#0f1114; stroke-width:3px; text-anchor:middle;
+  }
+  .pin-sub {
+    font-family:'Source Sans Pro',sans-serif; font-size:10.5px; fill:var(--text-muted);
+    paint-order:stroke; stroke:#0f1114; stroke-width:3px; text-anchor:middle;
+  }
+  .crown-label {
+    font-family:'Source Sans Pro',sans-serif; font-size:13px; font-weight:600; fill:var(--text);
+    paint-order:stroke; stroke:#0f1114; stroke-width:3px;
+  }
+  .status-label {
+    font-family:'Source Sans Pro',sans-serif; font-size:11px; fill:var(--text-muted);
+    paint-order:stroke; stroke:#0f1114; stroke-width:3px;
+  }
+  .anim { transition:transform .5s ease, opacity .5s ease, r .5s ease; }
+  body.fast .anim { transition-duration:.09s; }
+  .off { opacity:0 !important; pointer-events:none !important; }
+  .tappable { cursor:pointer; }
+  .tappable:hover .pin-body, .tappable:focus .pin-body { filter:brightness(1.3); }
+  .tappable:hover .crown-poly, .tappable:focus .crown-poly { filter:brightness(1.35); }
+  .road { opacity:0; transition:opacity .5s ease; pointer-events:none; }
+  .road.on { opacity:1; }
+
+  /* Year readout overlay */
+  .readout {
+    position:absolute; top:10px; left:10px; z-index:4;
+    background:rgba(15,17,20,0.78); border:1px solid var(--border); border-radius:8px;
+    padding:8px 14px 10px; max-width:240px;
+  }
+  .readout .ry {
+    font-family:'Cormorant Garamond',serif; font-weight:700; font-size:2.3rem;
+    line-height:1; color:var(--accent); font-variant-numeric:tabular-nums;
+  }
+  .readout .ry small { font-size:1.1rem; color:var(--text-muted); font-weight:600; margin-left:4px; }
+  .readout .empires-now { display:flex; gap:5px; flex-wrap:wrap; margin-top:7px; }
+  .emp-chip {
+    border:none; color:rgba(255,255,255,0.95); font-size:0.66rem; font-weight:700;
+    letter-spacing:0.08em; text-transform:uppercase; padding:3px 8px; border-radius:10px;
+    cursor:pointer; font-family:'Source Sans Pro',sans-serif;
+  }
+  .emp-chip.empire-egypt { background:var(--egypt); color:rgba(0,0,0,0.8); }
+  .emp-chip.empire-aram { background:var(--aram); }
+  .emp-chip.empire-assyria { background:var(--assyria); }
+  .emp-chip.empire-babylon { background:var(--babylon); }
+  .emp-chip.empire-persia { background:var(--persia); }
+  .emp-chip.none { background:var(--surface-2); color:var(--text-dim); cursor:default; }
+  .readout .hint { font-size:0.64rem; color:var(--text-dim); margin-top:7px; line-height:1.45; }
+
+  /* Detail card overlay */
+  .card {
+    position:absolute; top:10px; right:10px; z-index:6;
+    width:min(330px,46%); max-height:calc(100% - 20px); overflow-y:auto;
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:14px 16px 16px; box-shadow:0 10px 36px rgba(0,0,0,0.6);
+  }
+  .card.hidden { display:none; }
+  .card-close {
+    position:absolute; top:8px; right:8px; background:var(--surface-2);
+    border:1px solid var(--border); color:var(--text-muted); width:28px; height:28px;
+    border-radius:50%; cursor:pointer; font-size:0.85rem; line-height:1;
+  }
+  .card-close:hover { color:var(--text); border-color:var(--accent); }
+  .card h3 {
+    font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:700;
+    margin-bottom:2px; padding-right:30px;
+  }
+  .card .tagline { font-size:0.74rem; color:var(--text-muted); margin-bottom:8px; }
+  .card .tag {
+    display:inline-block; background:var(--surface-2); padding:1px 8px; border-radius:10px;
+    font-size:0.66rem; text-transform:uppercase; letter-spacing:0.06em; margin-right:5px;
+  }
+  .card .tag.q-good { background:var(--good); color:#fff; }
+  .card .tag.q-bad { background:var(--bad); color:#fff; }
+  .card .tag.q-mixed { background:var(--mixed); color:rgba(0,0,0,0.8); }
+  .card .tag.q-brief { background:var(--brief); color:#fff; }
+  .card .body { font-size:0.84rem; color:var(--text-muted); line-height:1.6; }
+  .card .body strong { color:var(--text); font-weight:600; }
+  .card .body em { color:var(--accent); font-style:normal; font-weight:600; }
+  .card .kv { font-size:0.78rem; color:var(--text-muted); margin-top:8px; }
+  .card .kv strong { color:var(--text); font-weight:600; }
+  .card .note {
+    margin-top:9px; padding:8px 10px; background:rgba(212,168,83,0.08);
+    border-left:3px solid var(--accent); border-radius:0 4px 4px 0;
+    font-size:0.76rem; color:var(--text-muted); line-height:1.55;
+  }
+  .card .king-block { padding:9px 0; border-top:1px solid var(--border); }
+  .card .king-block:first-of-type { border-top:none; padding-top:2px; }
+  .card .king-block h4 {
+    font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-weight:700; margin-bottom:3px;
+  }
+
+  .map-caption {
+    font-size:0.68rem; color:var(--text-dim); text-align:center; padding:6px 10px 8px;
+    border-top:1px solid var(--border); background:var(--surface);
+  }
+
+  /* Narration strip */
+  .narration {
+    margin-top:12px; background:var(--surface); border:1px solid var(--border);
+    border-left:3px solid var(--accent); border-radius:8px; padding:11px 16px;
+    min-height:62px; display:flex; flex-direction:column; justify-content:center;
+  }
+  .narration .n-label {
+    font-family:'Cormorant Garamond',serif; font-size:0.72rem; color:var(--accent);
+    text-transform:uppercase; letter-spacing:0.14em; margin-bottom:3px; font-weight:600;
+  }
+  .narration .n-text { font-size:0.88rem; color:var(--text-muted); line-height:1.55; }
+  .narration .n-text strong { color:var(--text); font-weight:600; }
+
+  /* Scrubber */
+  .scrubber {
+    margin-top:12px; background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; padding:18px 14px 8px; position:relative;
+  }
+  .scrub-inner { position:relative; margin-left:58px; }
+  .rows { position:relative; touch-action:none; cursor:crosshair; }
+  .srow { position:relative; border-bottom:1px solid rgba(42,45,53,0.6); }
+  .srow-events { height:22px; }
+  .srow-north { height:18px; background:rgba(120,80,60,0.08); }
+  .srow-south { height:18px; background:rgba(60,100,120,0.08); }
+  .srow-prophets { height:48px; background:rgba(180,140,60,0.06); }
+  .srow-empires { height:20px; background:var(--surface-2); border-bottom:none; }
+  .row-label {
+    position:absolute; left:-58px; width:54px; text-align:right; top:50%;
+    transform:translateY(-50%); font-size:0.6rem; color:var(--text-dim);
+    text-transform:uppercase; letter-spacing:0.06em; pointer-events:none;
+  }
+  .kbar {
+    position:absolute; top:1px; height:16px; border:none; padding:2px 0;
+    background-clip:content-box !important; min-width:2px; cursor:pointer;
+  }
+  .kbar.q-good { background:var(--good); }
+  .kbar.q-bad { background:var(--bad); }
+  .kbar.q-mixed { background:var(--mixed); }
+  .kbar.q-brief { background:var(--brief); }
+  .kbar:hover { filter:brightness(1.35); }
+  .ptick {
+    position:absolute; height:11px; border:none; padding:3px 0;
+    background:linear-gradient(90deg,var(--accent),#b08838);
+    background-clip:content-box !important; min-width:3px; cursor:pointer;
+  }
+  .ptick.striped {
+    background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 3px,#8a6a25 3px,#8a6a25 6px);
+  }
+  .ptick.ghost {
+    background:none; border-top:3px solid transparent; border-bottom:3px solid transparent;
+    padding:0; height:11px;
+    box-shadow:inset 0 0 0 1px rgba(212,168,83,0.55);
+  }
+  .ptick:hover { filter:brightness(1.4); }
+  .edot {
+    position:absolute; top:1px; width:14px; height:14px; border:none; border-radius:50%;
+    background:rgba(232,228,223,0.85); background-clip:content-box !important; padding:4px;
+    transform:translateX(-50%); cursor:pointer;
+  }
+  .edot.major { background:var(--accent); padding:3px; }
+  .edot.low { top:auto; bottom:1px; }
+  .edot:hover { filter:brightness(1.4); }
+  .eblock {
+    position:absolute; top:2px; height:16px; border:none; opacity:0.78; cursor:pointer;
+    font-size:0.62rem; font-weight:600; color:rgba(255,255,255,0.95); letter-spacing:0.04em;
+    overflow:hidden; white-space:nowrap; text-align:left; padding:0 4px;
+    font-family:'Source Sans Pro',sans-serif;
+  }
+  .eblock:hover { opacity:1; }
+  .eblock.empire-egypt { background:var(--egypt); color:rgba(0,0,0,0.8); }
+  .eblock.empire-aram { background:var(--aram); }
+  .eblock.empire-assyria { background:var(--assyria); }
+  .eblock.empire-babylon { background:var(--babylon); }
+  .eblock.empire-persia { background:var(--persia); }
+  .tguide {
+    position:absolute; top:54px; bottom:0; width:0; border-left:1px dashed rgba(255,255,255,0.22);
+    pointer-events:none;
+  }
+  .handle {
+    position:absolute; top:-14px; bottom:0; width:0; z-index:5; pointer-events:none;
+  }
+  .handle .hline {
+    position:absolute; top:12px; bottom:0; left:-1px; width:2px; background:var(--accent);
+    box-shadow:0 0 8px rgba(212,168,83,0.6);
+  }
+  .handle .hknob {
+    position:absolute; top:-8px; left:-11px; width:22px; height:22px; border-radius:50%;
+    background:var(--accent); border:2px solid #0f1114; cursor:grab; pointer-events:auto;
+    box-shadow:0 2px 8px rgba(0,0,0,0.5);
+  }
+  .handle .hknob::after {
+    content:""; position:absolute; left:7px; top:6px; width:8px; height:10px;
+    border-left:2px solid rgba(15,17,20,0.7); border-right:2px solid rgba(15,17,20,0.7);
+  }
+  .axis { position:relative; height:20px; }
+  .axis .atick {
+    position:absolute; top:0; font-size:0.64rem; color:var(--text-muted);
+    transform:translateX(-50%); font-variant-numeric:tabular-nums; padding-top:4px;
+    white-space:nowrap;
+  }
+  .axis .atick.edge { transform:translateX(-92%); }
+  .axis .atick::before {
+    content:""; position:absolute; left:50%; top:0; width:1px; height:3px; background:var(--border);
+  }
+  .scrub-caption {
+    font-size:0.76rem; color:var(--text-muted); text-align:center; margin-top:10px;
+    line-height:1.5;
+  }
+  .scrub-caption strong { color:var(--accent); font-weight:600; }
+
+  /* Legend */
+  .legend {
+    display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:14px;
+    font-size:0.74rem; color:var(--text-muted);
+  }
+  .legend-item { display:flex; align-items:center; gap:5px; }
+  .legend-swatch { width:12px; height:12px; border-radius:2px; flex-shrink:0; }
+  .legend-sep { border-left:1px solid var(--border); }
+
+  /* Pedagogy note */
+  .pedagogy-note {
+    margin-top:26px; padding:20px 24px; background:var(--surface);
+    border:1px solid var(--border); border-radius:8px;
+  }
+  .pedagogy-note h3 {
+    font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:600;
+    color:var(--accent); margin-bottom:10px;
+  }
+  .pedagogy-note p { font-size:0.88rem; color:var(--text-muted); line-height:1.7; }
+  .pedagogy-note p + p { margin-top:10px; }
+  .pedagogy-note strong { color:var(--text); font-weight:600; }
+  .pedagogy-note em { color:var(--accent); font-style:normal; font-weight:600; }
+
+  footer {
+    margin-top:18px; font-size:0.7rem; color:var(--text-dim); text-align:center; line-height:1.6;
+  }
+
+  @media (max-width:800px) {
+    .container { padding:20px 10px 44px; }
+    .readout { padding:6px 10px 8px; max-width:170px; }
+    .readout .ry { font-size:1.7rem; }
+    .readout .hint { display:none; }
+    .card { width:min(300px,58%); }
+    .pedagogy-note { padding:16px 16px; }
+    .expand-btn { position:static; display:block; margin:0 auto 10px; }
+    .tour-card { padding:14px 14px; }
+    .tour-row { grid-template-columns:1fr; gap:2px; }
+    .tour-k { text-align:left; padding-top:0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<button class="expand-btn" id="expandBtn" type="button" aria-label="Expand to fullscreen">&#x26F6; Expand</button>
+
+<header>
+  <h1>The Gathering <span>Storm</span></h1>
+  <div class="deck">The Geography of the Prophets</div>
+  <div class="companion">companion to <em>Concurrent Voices</em> — the semester timeline</div>
+  <p class="subtitle">A timeline can tell you <strong>when</strong> the prophets preached; this map shows you <strong>where</strong>. Take the seven-stop <strong>Watch the Storm</strong> tour and follow the imperial fronts across the ancient Near East — then explore freely: drag the gold handle, press Play, and tap any pin, crown, or city for its story.</p>
+</header>
+
+<div class="toolbar">
+  <button class="chip chip-play" id="tourBtn" type="button" aria-label="Start the Watch the Storm guided tour">&#10022; Watch the Storm</button>
+  <button class="chip chip-play" id="playBtn" type="button" aria-pressed="false" aria-label="Play the years from 940 to 400 BC">&#9654; Play</button>
+  <button class="chip jump" data-year="931"><span class="yr">931</span>Kingdom divides</button>
+  <button class="chip jump" data-year="754"><span class="yr">754</span>Two voices in the north</button>
+  <button class="chip jump" data-year="722"><span class="yr">722</span>Samaria falls</button>
+  <button class="chip jump" data-year="701"><span class="yr">701</span>Sennacherib at the walls</button>
+  <button class="chip jump" data-year="605"><span class="yr">605</span>The storm breaks east</button>
+  <button class="chip jump" data-year="586"><span class="yr">586</span>Jerusalem falls</button>
+  <button class="chip jump" data-year="538"><span class="yr">538</span>Return</button>
+  <button class="chip jump" data-year="520"><span class="yr">520</span>Rebuild</button>
+</div>
+
+<div class="map-stage" id="mapStage">
+  <div class="readout">
+    <div class="ry"><span id="yearNum">754</span><small>BC</small></div>
+    <div class="empires-now" id="empiresNow"></div>
+    <div class="hint">Tap pins, crowns &amp; cities &middot; drag the timeline</div>
+  </div>
+
+  <svg id="map" viewBox="0 0 1000 540" role="img" aria-label="Stylized map of the Levant and ancient Near East showing kings, prophets, and empire pressure for the selected year">
+    <defs>
+      <linearGradient id="gSea" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="var(--sea)" stop-opacity="0.95"/>
+        <stop offset="1" stop-color="var(--sea)" stop-opacity="0.55"/>
+      </linearGradient>
+      <linearGradient id="gAssyria" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#a03830" stop-opacity="0.52"/>
+        <stop offset="0.78" stop-color="#a03830" stop-opacity="0.38"/>
+        <stop offset="1" stop-color="#a03830" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="gBabylon" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#6b4380" stop-opacity="0"/>
+        <stop offset="0.2" stop-color="#6b4380" stop-opacity="0.42"/>
+        <stop offset="1" stop-color="#6b4380" stop-opacity="0.52"/>
+      </linearGradient>
+      <linearGradient id="gPersia" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#3a7a8a" stop-opacity="0.55"/>
+        <stop offset="1" stop-color="#3a7a8a" stop-opacity="0.9"/>
+      </linearGradient>
+      <radialGradient id="gAram">
+        <stop offset="0" stop-color="#8a5640" stop-opacity="0.5"/>
+        <stop offset="0.7" stop-color="#8a5640" stop-opacity="0.38"/>
+        <stop offset="1" stop-color="#8a5640" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="gEgypt">
+        <stop offset="0" stop-color="#c9a44a" stop-opacity="0.46"/>
+        <stop offset="0.7" stop-color="#c9a44a" stop-opacity="0.32"/>
+        <stop offset="1" stop-color="#c9a44a" stop-opacity="0"/>
+      </radialGradient>
+      <marker id="arrAssyria" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#a03830"/>
+      </marker>
+      <marker id="arrBabylon" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#9a6fc2"/>
+      </marker>
+      <marker id="arrPersia" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#3a7a8a"/>
+      </marker>
+    </defs>
+
+    <!-- terrain -->
+    <rect x="0" y="0" width="1000" height="540" fill="var(--land)"/>
+    <path d="M310 0 L255 180 L246 256 L236 330 L205 378 L120 402 L55 432 L0 446 L0 0 Z"
+          fill="url(#gSea)" stroke="#2a3a4a" stroke-width="1"/>
+    <text class="region-label" x="118" y="235" transform="rotate(-74 118 235)" text-anchor="middle">THE GREAT SEA</text>
+    <!-- rivers -->
+    <ellipse cx="380" cy="150" rx="8" ry="12" fill="var(--river)"/>
+    <path d="M380 162 L384 292" stroke="var(--river)" stroke-width="3" fill="none"/>
+    <ellipse cx="400" cy="318" rx="11" ry="28" fill="var(--river)"/>
+    <path d="M520 0 C560 60 640 110 700 150 C740 176 760 210 768 250 C776 292 800 330 850 360"
+          stroke="var(--river)" stroke-width="4" fill="none" opacity="0.8"/>
+    <text class="geo-label" x="608" y="106" transform="rotate(26 608 106)" opacity="0.6" font-size="11">Euphrates</text>
+    <path d="M640 0 C690 40 716 48 736 68 C786 122 830 180 868 244" stroke="var(--river)" stroke-width="3.5" fill="none" opacity="0.8"/>
+    <text class="geo-label" x="802" y="160" transform="rotate(48 802 160)" opacity="0.6" font-size="11">Tigris</text>
+    <path d="M86 540 C92 506 96 482 106 462 C112 449 118 442 124 432" stroke="var(--river)" stroke-width="4" fill="none" opacity="0.8"/>
+    <text class="geo-label" x="64" y="512" opacity="0.6" font-size="11">Nile</text>
+    <!-- region labels -->
+    <text class="region-label" x="442" y="214" text-anchor="middle">ISRAEL</text>
+    <text class="region-label" x="348" y="404" text-anchor="middle">JUDAH</text>
+    <text class="region-label" x="504" y="84">ARAM</text>
+    <text class="region-label" x="784" y="86">ASSYRIA</text>
+    <text class="region-label" x="806" y="312">BABYLONIA</text>
+    <text class="region-label" x="872" y="288">ELAM / PERSIA</text>
+    <text class="region-label" x="142" y="514">EGYPT</text>
+    <text class="region-label" x="442" y="390">EDOM</text>
+    <!-- compass -->
+    <g transform="translate(966,38)" opacity="0.8">
+      <text font-family="Cormorant Garamond" font-size="15" fill="var(--text-dim)" text-anchor="middle" y="-2">N</text>
+      <line x1="0" y1="4" x2="0" y2="26" stroke="var(--text-dim)" stroke-width="1"/>
+      <polygon points="-4,16 0,5 4,16" fill="var(--text-dim)"/>
+    </g>
+
+    <!-- empire fronts (pointer-events none) -->
+    <g id="fronts" pointer-events="none">
+      <rect id="fPersia" class="anim" x="-20" y="-20" width="1040" height="580" fill="url(#gPersia)" opacity="0"/>
+      <circle id="fEgypt" class="anim" cx="60" cy="540" r="0" fill="url(#gEgypt)"/>
+      <circle id="fAram" class="anim" cx="470" cy="118" r="0" fill="url(#gAram)"/>
+      <rect id="fAssyria" class="anim" x="-50" y="-600" width="1100" height="600" fill="url(#gAssyria)" opacity="0"/>
+      <rect id="fBabylon" class="anim" x="1000" y="-30" width="1100" height="600" fill="url(#gBabylon)" opacity="0"/>
+    </g>
+
+    <!-- roads -->
+    <g id="roads">
+      <path id="roadDeport" class="road" d="M345 190 C430 140 540 90 696 60"
+            fill="none" stroke="#a03830" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrAssyria)" opacity="0"/>
+      <path id="roadExile" class="road" d="M354 294 C420 215 470 150 525 122 C610 80 700 150 742 212"
+            fill="none" stroke="#9a6fc2" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrBabylon)" opacity="0"/>
+      <path id="roadReturn" class="road" d="M742 212 C700 150 610 80 525 122 C470 150 420 215 354 294"
+            fill="none" stroke="#3a7a8a" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrPersia)" opacity="0"/>
+      <path id="roadEgyptFlight" class="road" d="M335 306 C285 365 215 420 160 446"
+            fill="none" stroke="#c9a44a" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrAssyria)" opacity="0"/>
+      <path id="roadAmos" class="road" d="M362 330 C378 302 390 274 391 256"
+            fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0"/>
+    </g>
+
+    <!-- sites (built by JS) -->
+    <g id="sitesLayer"></g>
+    <!-- thrones, temple, status markers -->
+    <g id="thronesLayer"></g>
+    <!-- prophet pins -->
+    <g id="pinsLayer"></g>
+  </svg>
+
+  <div class="map-caption">Stylized map — transit-diagram geography. Coastline, rivers, and distances are schematic, not to scale. Empire fronts show windows of dominance over Israel/Judah, not precise borders.</div>
+
+  <div class="card hidden" id="card" role="dialog" aria-label="Detail card" aria-live="polite">
+    <button class="card-close" id="cardClose" aria-label="Close detail card">&#10005;</button>
+    <div id="cardBody"></div>
+  </div>
+</div>
+
+<div class="narration" aria-live="polite">
+  <div class="n-label" id="nLabel">This year on the map</div>
+  <div class="n-text" id="nText"></div>
+</div>
+
+<section class="tour-card" id="tourCard" aria-live="polite" aria-label="Watch the Storm guided tour">
+  <div class="tour-step-label" id="tourStepLabel"></div>
+  <div class="tour-title" id="tourTitle"></div>
+  <div class="tour-row"><span class="tour-k">Where &amp; who</span><div class="tour-v" id="tourWhere"></div></div>
+  <div class="tour-row"><span class="tour-k">What</span><div class="tour-v" id="tourWhat"></div></div>
+  <div class="tour-row"><span class="tour-k">So what</span><div class="tour-v" id="tourSo"></div></div>
+  <div class="tour-counsel" id="tourCounsel"></div>
+  <div class="tour-nav">
+    <button class="tnav" id="tourPrev" type="button" aria-label="Previous stop">&#8592; Back</button>
+    <button class="tnav" id="tourNext" type="button" aria-label="Next stop">Next &#8594;</button>
+    <div class="tour-dots" id="tourDots" role="group" aria-label="Tour progress"></div>
+    <button class="tour-exit" id="tourExit" type="button">Skip the storm — explore freely &#10005;</button>
+  </div>
+  <div class="tour-hint">Arrow keys move between stops &middot; Esc exits to free exploration &middot; tapping anything on the map exits the tour and opens that item's card</div>
+</section>
+
+<div class="scrubber" aria-label="Timeline scrubber, 940 to 400 BC">
+  <div class="scrub-inner">
+    <div class="rows" id="rows">
+      <div class="srow srow-events" id="rowEvents"><span class="row-label">Events</span></div>
+      <div class="srow srow-north" id="rowNorth"><span class="row-label">Israel&nbsp;N</span></div>
+      <div class="srow srow-south" id="rowSouth"><span class="row-label">Judah&nbsp;S</span></div>
+      <div class="srow srow-prophets" id="rowProphets"><span class="row-label">Prophets</span></div>
+      <div class="srow srow-empires" id="rowEmpires"><span class="row-label">Empires</span></div>
+      <div class="handle" id="handle">
+        <div class="hline"></div>
+        <div class="hknob" id="hknob" tabindex="0" role="slider" aria-label="Year (BC)"
+             aria-valuemin="400" aria-valuemax="940" aria-valuenow="754" aria-valuetext="754 BC"></div>
+      </div>
+    </div>
+    <div class="axis" id="axis"></div>
+  </div>
+  <div class="scrub-caption"><strong>Watch the gold ticks:</strong> the prophets pile up exactly where the empire band changes color. Prophecy surges when the storm turns.</div>
+</div>
+
+<div class="legend">
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--good)"></span>Good reign</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--bad)"></span>Evil</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--mixed)"></span>Mixed</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--brief)"></span>Brief / usurper</span>
+  <span class="legend-item legend-sep" style="padding-left:14px"><span class="legend-swatch" style="background:linear-gradient(90deg,var(--accent),#b08838)"></span>Prophet</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:none;border:1.5px dashed var(--accent);border-radius:50%"></span>open ring = location inferred from audience</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 3px,#8a6a25 3px,#8a6a25 6px)"></span>Dating debated</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:none;box-shadow:inset 0 0 0 1px rgba(212,168,83,0.55)"></span>Alternative dating</span>
+  <button class="chip" id="dateToggle" aria-pressed="false" style="min-height:34px;padding:6px 12px">Obadiah &amp; Joel dates: <strong style="color:var(--accent)">&nbsp;early (traditional)</strong></button>
+</div>
+
+<div class="pedagogy-note">
+  <h3>What the map reveals</h3>
+  <p>After the tour, explore freely: set the year to <strong>754 BC</strong>. Two gold pins stand in the northern kingdom at once: <strong>Amos</strong>, a southern shepherd who walked from Tekoa to confront the shrine at Bethel, and <strong>Hosea</strong>, a northerner preaching to his own dying people. Same decade, same kingdom, same audience — they were preaching in the same room. Then drag forward nine years and watch the red front gather in the north: Tiglath-Pileser III takes the Assyrian throne in 745, and within a generation the kingdom those two prophets warned is gone.</p>
+  <p>Now jump to <strong>605 BC</strong>. The map darkens from the east. Jeremiah is preaching in Jerusalem with twenty more years to go; Habakkuk is wrestling with God over the Babylonian rise; and Daniel — a teenager — is already in Babylon, deported in the first wave. Three books begin within a few years of each other, addressed to a single catastrophe from three different points on this map.</p>
+  <p>The "Day of the LORD" passages cluster where the empire band changes color. The post-exilic prophets (Haggai, Zechariah, Malachi) all stand in the settled Persian wash, addressing a different problem — apathy, not invasion. The geography of the prophets follows the geography of the threat. And the storyline bends forward: Micah's Bethlehem (Mic 5:2), Zechariah's pierced King, Malachi's coming messenger — the storm-tossed map is waiting for Christ.</p>
+  <p><strong>Bridge to counseling.</strong> The prophets were not predicting the future. They were pastoring through catastrophe. Jeremiah preached for forty years inside a slow-motion collapse and watched the city fall. Habakkuk wrestled God to the ground because the wrong people kept winning. Daniel built a theology of God's sovereignty over empires while being personally deported as a child. Lamentations is not a poetry exercise; it is what Jeremiah said the year the temple burned. <em>The Old Testament prophets are the church's first crisis counselors. When you sit with a counselee in the worst week of their life, you are doing what these voices were doing — speaking God's word into a moment when the world is ending.</em></p>
+</div>
+
+<details class="text-version" id="textVersion">
+  <summary>Read this map as text</summary>
+  <div id="textVersionBody"></div>
+</details>
+
+<footer>
+  Chronology: Edwin Thiele, <em>The Mysterious Numbers of the Hebrew Kings</em>, with McFall's refinements (divided monarchy); dates BC. The map is schematic, like a transit map; empire fronts are interpolated between dated anchors. Prophet pins follow each book's stated setting and audience; open-ring pins (Joel, Obadiah, Nahum, Zephaniah, Habakkuk) mark locations inferred from audience — books naming no ministry location are shown in Judah. Debated datings (Obadiah, Joel) shown as alternatives within conservative scholarship.
+</footer>
+
+</div>
+
+<script>
+(function () {
+'use strict';
+
+// ============================================================
+// DATA — canonical data pack (Thiele chronology, BC) with the 2026-06
+// chronology-audit corrections applied, matching concurrent-voices2.html:
+// Ahaz, Qarqar, 722, Malachi, Athaliah, 516, Hezekiah (McFall).
+// ============================================================
+var TIMELINE_START = 940;   // earliest year (BC)
+var TIMELINE_END = 400;     // latest year (BC)
+
+// NORTHERN KINGDOM (Israel) — Thiele
+var northKings = [
+  { name: "Jeroboam I",  start: 931, end: 910, quality: "bad",   fact: "Split the kingdom. Set up golden calves at Bethel and Dan to keep his people from going to Jerusalem (1 Kings 12)." },
+  { name: "Nadab",       start: 910, end: 909, quality: "bad",   fact: "Reigned 2 years. Assassinated by Baasha during a siege." },
+  { name: "Baasha",      start: 909, end: 886, quality: "bad",   fact: "Wiped out Jeroboam's house. Continued the calf worship." },
+  { name: "Elah",        start: 886, end: 885, quality: "bad",   fact: "Reigned 2 years. Killed by Zimri while drunk." },
+  { name: "Zimri",       start: 885, end: 885, quality: "brief", fact: "Reigned 7 days. Burned the palace down around himself when surrounded." },
+  { name: "Omri",        start: 885, end: 874, quality: "bad",   fact: "Built Samaria. Founded the Omride dynasty — the most internationally significant of the northern dynasties; Assyrian records call Israel 'the house of Omri' for a century." },
+  { name: "Ahab",        start: 874, end: 853, quality: "bad",   fact: "Married Jezebel of Sidon. Patron of Baal worship. Confronted by Elijah. Died at Ramoth-gilead. Fought at Qarqar against Assyria (853)." },
+  { name: "Ahaziah",     start: 853, end: 852, quality: "bad",   fact: "Reigned 2 years. Fell through a lattice and died after consulting Baal-zebub. Confronted by Elijah." },
+  { name: "Joram",       start: 852, end: 841, quality: "bad",   fact: "Son of Ahab. Killed by Jehu in his coup. End of the Omride dynasty." },
+  { name: "Jehu",        start: 841, end: 814, quality: "mixed", fact: "Anointed by Elisha to purge Ahab's house. Killed Jezebel, the Baal prophets, and the royal Judahite line of Ahaziah. But kept the golden calves. Founded a four-generation dynasty." },
+  { name: "Jehoahaz",    start: 814, end: 798, quality: "bad",   fact: "Aramean pressure reduced Israel to nothing — 'fifty horsemen, ten chariots, and ten thousand foot soldiers' (2 Kings 13:7)." },
+  { name: "Jehoash",     start: 798, end: 782, quality: "bad",   fact: "Visited Elisha on his deathbed. Recovered cities from Aram. Defeated Judah's Amaziah." },
+  { name: "Jeroboam II", start: 793, end: 753, quality: "bad",   fact: "Co-regent with Jehoash from 793. Longest northern reign. Restored Israel's borders to near-Solomonic extent. Outwardly prosperous — inwardly corrupt. Amos and Hosea preach here." },
+  { name: "Zechariah",   start: 753, end: 752, quality: "bad",   fact: "Reigned 6 months. Assassinated by Shallum — end of Jehu's dynasty." },
+  { name: "Shallum",     start: 752, end: 752, quality: "brief", fact: "Reigned 1 month. Killed by Menahem." },
+  { name: "Menahem",     start: 752, end: 742, quality: "bad",   fact: "Paid Assyria 1,000 talents of silver to keep his throne (2 Kings 15:19). Tiglath-Pileser III's vassal." },
+  { name: "Pekahiah",    start: 742, end: 740, quality: "bad",   fact: "Reigned 2 years. Killed by his captain Pekah." },
+  { name: "Pekah",       start: 740, end: 732, quality: "bad",   fact: "Anti-Assyrian coalition with Damascus. Tiglath-Pileser III deported Galilee/Transjordan in 732. Assassinated by Hoshea. (2 Kings 15:27's '20 years': Thiele — rival claim to kingship from 752 alongside Menahem/Pekahiah; effective sole rule 740–732, which is what the bar shows.)" },
+  { name: "Hoshea",      start: 732, end: 722, quality: "bad",   fact: "Last king of Israel. Rebelled against Assyria. Samaria besieged 3 years. Fell in 722 — northern kingdom ends. Population deported, foreigners resettled (origin of the Samaritans)." }
+];
+
+// SOUTHERN KINGDOM (Judah) — Thiele
+var southKings = [
+  { name: "Rehoboam",     start: 931, end: 913, quality: "mixed", fact: "Son of Solomon. Rejected the elders' counsel and broke up the kingdom (1 Kings 12). Shishak of Egypt invaded in his fifth year (925)." },
+  { name: "Abijah",       start: 913, end: 911, quality: "mixed", fact: "Reigned 3 years. Defeated Jeroboam I in battle by appealing to God (2 Chr 13)." },
+  { name: "Asa",          start: 911, end: 870, quality: "good",  fact: "Removed idols, but at the end relied on Aram against Israel and imprisoned a prophet who rebuked him." },
+  { name: "Jehoshaphat",  start: 873, end: 848, quality: "good",  fact: "Co-regent with Asa from 873. Established judges across Judah. Allied unwisely with Ahab — joined him at Ramoth-gilead, where Ahab died." },
+  { name: "Jehoram",      start: 853, end: 841, quality: "bad",   fact: "Co-regent from 853. Married Athaliah, daughter of Ahab. Killed his brothers. Edom and Libnah revolted. Died of a bowel disease (2 Chr 21)." },
+  { name: "Ahaziah",      start: 841, end: 841, quality: "bad",   fact: "Reigned 1 year. Visiting his uncle Joram of Israel when Jehu killed both kings." },
+  { name: "Athaliah",     start: 841, end: 835, quality: "brief", fact: "Daughter of Ahab (and presumably Jezebel). Killed the royal Davidic seed and seized the throne. The line of David nearly ended here — baby Joash was hidden in the temple for six years." },
+  { name: "Joash",        start: 835, end: 796, quality: "mixed", fact: "Crowned at age 7 by the priest Jehoiada. Repaired the temple. After Jehoiada died, fell into idolatry and had Jehoiada's son Zechariah stoned in the temple court (2 Chr 24)." },
+  { name: "Amaziah",      start: 796, end: 767, quality: "mixed", fact: "Defeated Edom. Then worshiped the gods of Edom (2 Chr 25). Provoked Israel and was defeated by Jehoash. Assassinated at Lachish." },
+  { name: "Uzziah",       start: 792, end: 740, quality: "good",  fact: "Also called Azariah. Long, prosperous reign. Co-regent with Amaziah from 792. Struck with leprosy for entering the temple to burn incense (2 Chr 26). Isaiah's call comes 'in the year King Uzziah died' (Isa 6:1)." },
+  { name: "Jotham",       start: 750, end: 732, quality: "good",  fact: "Co-regent with leprous Uzziah from 750. Quietly faithful. 'He did what was right in the sight of the LORD.'" },
+  { name: "Ahaz",         start: 735, end: 715, quality: "bad",   fact: "Faced the Syro-Ephraimite coalition. Refused to ask for a sign (Isa 7:12); God gave one anyway — 'the virgin shall conceive.' Bought Assyrian protection and sacrificed his own son. Closed the temple." },
+  { name: "Hezekiah",     start: 715, end: 686, quality: "good",  fact: "Reopened and cleansed the temple. Trusted YHWH against Sennacherib (701) — Isaiah's word stood. Sick to death; 15 years added. Showed Babylonian envoys his treasures — Isaiah foretold the exile (2 Kings 20). (McFall: co-regent with Ahaz from 729 — the refinement that harmonizes the 2 Kings 18 synchronisms.)" },
+  { name: "Manasseh",     start: 697, end: 642, quality: "bad",   fact: "Co-regent with Hezekiah from 697. Longest reign in either kingdom (55 years). Most wicked — burned his son, set an Asherah in the temple, shed innocent blood. Late repentance after Assyrian captivity (2 Chr 33)." },
+  { name: "Amon",         start: 642, end: 640, quality: "bad",   fact: "Reigned 2 years. Assassinated by his own servants." },
+  { name: "Josiah",       start: 640, end: 609, quality: "good",  fact: "Crowned at 8. The Book of the Law found in the temple at 26 (622). Sweeping reform: tore down high places, fulfilled prophecy against Jeroboam's altar. Killed at Megiddo by Pharaoh Necho." },
+  { name: "Jehoahaz",     start: 609, end: 609, quality: "bad",   fact: "Reigned 3 months. Deposed by Pharaoh Necho and taken to Egypt." },
+  { name: "Jehoiakim",    start: 609, end: 598, quality: "bad",   fact: "Necho's puppet, then Nebuchadnezzar's vassal. Burned Jeremiah's scroll (Jer 36). First Babylonian deportation in 605 — including Daniel." },
+  { name: "Jehoiachin",   start: 598, end: 597, quality: "bad",   fact: "Reigned 3 months. Surrendered to Nebuchadnezzar. Second deportation — 10,000 captives, including Ezekiel. Spent 37 years in prison; released to a place at the king's table." },
+  { name: "Zedekiah",     start: 597, end: 586, quality: "bad",   fact: "Nebuchadnezzar's puppet, then rebelled. Watched his sons killed at Riblah before his eyes were put out. Last king of Judah. Jerusalem destroyed; temple burned (586)." }
+];
+
+// WRITING PROPHETS
+var prophets = [
+  { name: "Obadiah",     start: 845, end: 840, altStart: 585, altEnd: 580, audience: "Edom",            anchor: "Obad 1–21",     fact: "Dating debated among conservative interpreters: early (against Edom after the Philistine-Arabian raid of Jehoram's day, 2 Chr 21) or shortly after 586 (lamenting Edom's role in Jerusalem's fall). 'The day of the LORD is near upon all the nations.'", debated: true },
+  { name: "Joel",        start: 835, end: 796, altStart: 450, altEnd: 400, audience: "Judah",           anchor: "Joel 1–3",      fact: "Dating debated among conservative interpreters: traditional 9th-century (young Joash) or post-exilic. Locust plague as type for the Day of the LORD. Quoted by Peter at Pentecost (Acts 2).", debated: true },
+  { name: "Jonah",       start: 785, end: 770, audience: "Nineveh",         anchor: "Jonah 1–4",     fact: "Ministry under Jeroboam II (2 Kings 14:25). The Assyrians repent — temporarily. A century later, Nahum announces their judgment.", debated: false },
+  { name: "Amos",        start: 760, end: 750, audience: "Israel (North)",  anchor: "Amos 1–9",      fact: "Shepherd from Tekoa in the south sent north under Jeroboam II. Indicted Israel for social injustice, religious complacency. 'Let justice roll down like waters.'", debated: false },
+  { name: "Hosea",       start: 755, end: 715, audience: "Israel (North)",  anchor: "Hos 1–14",      fact: "Preached for ~40 years through the death-throes of the northern kingdom. Married Gomer as a living parable of YHWH's covenant with unfaithful Israel.", debated: false },
+  { name: "Isaiah",      start: 740, end: 686, audience: "Judah",           anchor: "Isa 1–66",      fact: "Called 'in the year King Uzziah died' (740). Preached through Jotham, Ahaz, Hezekiah. Saw the Assyrian crisis through to Sennacherib's failed siege (701). Foretold the exile and the Servant.", debated: false },
+  { name: "Micah",       start: 735, end: 700, audience: "Judah & Israel",  anchor: "Mic 1–7",       fact: "Contemporary of Isaiah from rural Judah. Foretold both Samaria's fall (722) and Jerusalem's. Bethlehem prophecy (Mic 5:2) — quoted in Matthew 2.", debated: false },
+  { name: "Nahum",       start: 650, end: 612, audience: "Nineveh",         anchor: "Nah 1–3",       fact: "Between Thebes' fall (663) — referenced in 3:8 — and Nineveh's fall (612). The Assyrian Empire's doom. 'The LORD is slow to anger and great in power.'", debated: false },
+  { name: "Zephaniah",   start: 635, end: 625, audience: "Judah",           anchor: "Zeph 1–3",      fact: "Great-great-grandson of Hezekiah. Under Josiah, before the reform. The most concentrated 'Day of the LORD' passages in the OT.", debated: false },
+  { name: "Habakkuk",    start: 612, end: 605, audience: "Judah",           anchor: "Hab 1–3",       fact: "Between Nineveh's fall (612) and Carchemish (605). 'Why use the wicked Babylonians to judge us?' God answers: 'The just shall live by his faith' (2:4). Romans 1, Galatians 3, Hebrews 10.", debated: false },
+  { name: "Jeremiah",    start: 627, end: 585, audience: "Judah & exiles",  anchor: "Jer 1–52",      fact: "Called in Josiah's 13th year. Preached for 40+ years through the end. Wept his way through the fall of Jerusalem. Forced into Egypt afterward. The 'weeping prophet'.", debated: false },
+  { name: "Ezekiel",     start: 593, end: 571, audience: "Exiles in Babylon", anchor: "Ezek 1–48",   fact: "Deported in 597. Called by the Chebar canal (Ezek 1). Acted out parables — laid on his side 390 days. Saw the glory leave the temple, and return. The dry bones vision.", debated: false },
+  { name: "Daniel",      start: 605, end: 535, audience: "Babylonian court", anchor: "Dan 1–12",     fact: "Deported in 605 as a teenager. Served in the courts of Nebuchadnezzar, Belshazzar, Darius, Cyrus. Apocalyptic visions of the four empires and the Son of Man.", debated: false, canonNote: "Placed among the Writings (Ketuvim) in the Hebrew canon — a court official and seer rather than a commissioned preaching prophet. The Christian canon groups him with the Major Prophets." },
+  { name: "Haggai",      start: 520, end: 520, audience: "Returnees",       anchor: "Hag 1–2",       fact: "Four messages in four months in 520, all dated to the day. 'Is it time for you to live in paneled houses while my house lies in ruins?' Restarted the temple build.", debated: false },
+  { name: "Zechariah",   start: 520, end: 480, audience: "Returnees",       anchor: "Zech 1–14",     fact: "Began with Haggai in 520. Eight night visions. Foretold the Branch, the pierced one, the King on a donkey, the silver pieces, the smitten shepherd.", debated: false },
+  { name: "Malachi",     start: 460, end: 430, audience: "Post-exilic Judah", anchor: "Mal 1–4",     fact: "Around the era of Ezra and Nehemiah — classically placed during Nehemiah's absence (c. 433–430, Neh 13:6), confronting the same abuses Nehemiah fought: priestly corruption, divorce, withheld tithes. 'I have loved you,' says the LORD — but the people answer, 'How have you loved us?' Last OT prophetic voice.", debated: false }
+];
+
+// EMPIRES — windows of dominance over Israel/Judah
+var empires = [
+  { name: "Egypt (waning)", short: "Egypt",    cls: "empire-egypt",   start: 940, end: 880, note: "Background power. Shishak invades Judah and Israel in 925 (1 Kings 14). Egyptian influence wanes through the 9th c." },
+  { name: "Aram-Damascus",  short: "Aram",     cls: "empire-aram",    start: 880, end: 732, note: "Hazael's Aram is the dominant northern threat through the 9th and early 8th c. Reduced Jehoahaz of Israel to almost nothing. Ended when Tiglath-Pileser III sacked Damascus in 732." },
+  { name: "Neo-Assyrian Empire", short: "Assyria", cls: "empire-assyria", start: 745, end: 612, note: "Tiglath-Pileser III (745) begins the imperial period. Conquers Damascus (732), Samaria (722), threatens Jerusalem (701). Falls to a Median–Babylonian alliance at Nineveh (612)." },
+  { name: "Egypt (resurgent)", short: "Egypt", cls: "empire-egypt",   start: 612, end: 605, note: "Brief window where Egypt under Necho II tries to fill the post-Assyrian vacuum. Kills Josiah at Megiddo (609). Defeated by Nebuchadnezzar at Carchemish (605)." },
+  { name: "Neo-Babylonian Empire", short: "Babylon", cls: "empire-babylon", start: 605, end: 539, note: "Nebuchadnezzar deports Judah in three waves (605, 597, 586). Destroys Jerusalem and the temple. Falls to Cyrus at the writing on the wall (539, Dan 5)." },
+  { name: "Persian (Achaemenid) Empire", short: "Persia", cls: "empire-persia", start: 539, end: 400, note: "Cyrus's decree of return (538, Ezra 1). Temple rebuilt (516). Esther, Ezra, and Nehemiah all serve under Persian kings. Continues past the OT period." }
+];
+
+// EVENTS (vertical markers) — 20, in BC-descending order
+var events = [
+  { year: 931, label: "Kingdom Divided",     note: "After Solomon's death, Rehoboam refuses to lighten the labor; the ten northern tribes break away under Jeroboam I (1 Kings 12).", major: true },
+  { year: 925, label: "Shishak Invades",     note: "Pharaoh Shoshenq I invades Judah in Rehoboam's 5th year, plundering the temple treasures (1 Kings 14:25–28).", major: false },
+  { year: 853, label: "Battle of Qarqar",    note: "Ahab joins a coalition (including Damascus) against Shalmaneser III of Assyria. The Kurkh Monolith credits Ahab with 2,000 chariots and 10,000 troops — the largest chariot force in the coalition.", major: false },
+  { year: 841, label: "Jehu's Coup",         note: "Jehu kills Joram of Israel, Ahaziah of Judah, and Jezebel. Pays tribute to Shalmaneser III — depicted on the Black Obelisk bowing before the Assyrian king.", major: false },
+  { year: 760, label: "The Earthquake",      note: "The earthquake in Uzziah's reign — Amos dates his ministry 'two years before the earthquake' (Amos 1:1), and Zechariah's hearers still remember it 250 years later (Zech 14:5). Archaeology at Hazor and Gezer shows mid-8th-century destruction consistent with a major quake.", major: false },
+  { year: 745, label: "Tiglath-Pileser III", note: "Takes the Assyrian throne and inaugurates the imperial period — the rise of the great threat to both kingdoms.", major: false },
+  { year: 732, label: "Damascus Falls",      note: "Tiglath-Pileser III sacks Damascus and deports Galilee and Transjordan (2 Kings 15:29). Aram ends as a power.", major: false },
+  { year: 722, label: "Samaria Falls",       note: "After a three-year siege by Shalmaneser V, Samaria falls (2 Kings 17). The northern kingdom ends; population deported, foreigners resettled (origin of the Samaritans). (Sargon II later claimed the conquest; Thiele himself dates the fall 723.)", major: true },
+  { year: 701, label: "Sennacherib's Siege", note: "Sennacherib's army surrounds Jerusalem. Hezekiah trusts Isaiah's word. The angel of the LORD strikes 185,000 in a night (2 Kings 19). Sennacherib's own annals admit Jerusalem stood.", major: true },
+  { year: 663, label: "Thebes Falls",        note: "Ashurbanipal of Assyria sacks Egyptian Thebes. Referenced by Nahum 3:8 as a precedent for Nineveh's coming doom.", major: false },
+  { year: 612, label: "Nineveh Falls",       note: "Medes and Babylonians destroy the Assyrian capital. Nahum's prophecy fulfilled. The Babylonian century begins.", major: true },
+  { year: 609, label: "Megiddo",             note: "Pharaoh Necho marches north to aid the Assyrian remnant. Josiah intercepts him; Josiah is killed. Necho deposes Jehoahaz and installs Jehoiakim.", major: false },
+  { year: 605, label: "Carchemish & Daniel", note: "Nebuchadnezzar crushes Egypt at Carchemish. First Babylonian deportation; Daniel and his three companions are taken (Dan 1).", major: true },
+  { year: 597, label: "Second Deportation",  note: "Nebuchadnezzar takes Jehoiachin and 10,000 captives — including Ezekiel — to Babylon (2 Kings 24).", major: false },
+  { year: 586, label: "Jerusalem Falls",     note: "Nebuchadnezzar destroys Jerusalem and burns Solomon's temple. The exile proper begins. Lamentations is written.", major: true },
+  { year: 539, label: "Babylon Falls",       note: "Cyrus the Persian takes Babylon — the night of Belshazzar's feast (Dan 5). The handwriting on the wall is fulfilled.", major: true },
+  { year: 538, label: "Cyrus's Decree",      note: "Cyrus issues the decree permitting Jews to return and rebuild the temple (Ezra 1). First return under Sheshbazzar / Zerubbabel.", major: true },
+  { year: 516, label: "Temple Rebuilt",      note: "The Second Temple is completed in Darius's 6th year, almost exactly 70 years after the first temple's destruction (Ezra 6).", major: false },
+  { year: 458, label: "Ezra Returns",        note: "Ezra returns under Artaxerxes I with a second group of exiles, restores the Torah, and reforms intermarriage (Ezra 7–10).", major: false },
+  { year: 445, label: "Nehemiah Returns",    note: "Nehemiah returns from Susa to rebuild Jerusalem's walls in 52 days (Neh 6). Malachi prophesies in this general period.", major: false }
+];
+
+console.assert(northKings.length === 19 && southKings.length === 20 && prophets.length === 16 &&
+               empires.length === 6 && events.length === 20, 'Data pack counts off');
+
+// ============================================================
+// MAP GEOGRAPHY (schematic SVG coordinates, viewBox 1000x540)
+// ============================================================
+var SITES = [
+  { key: "samaria",   name: "Samaria",   x: 332, y: 196, lx: 9,  ly: 8,  blurb: "Capital of the northern kingdom, built by Omri (~880). Besieged three years; fell to Assyria in 722 — the population deported east." },
+  { key: "bethel",    name: "Bethel",    x: 350, y: 252, lx: -9, ly: -2, lanchor: "end", blurb: "Jeroboam I's royal shrine — a golden calf so the people 'need not go up to Jerusalem' (1 Kings 12). Where Amos collided with Amaziah the priest (Amos 7)." },
+  { key: "jerusalem", name: "Jerusalem", x: 342, y: 300, lx: 0, ly: 18, lanchor: "middle", blurb: "David's capital; Solomon's temple. Survived Sennacherib (701); fell to Nebuchadnezzar (586); temple rebuilt under Persia (516)." },
+  { key: "tekoa",     name: "Tekoa",     x: 362, y: 336, lx: 8,  ly: 12, blurb: "Amos's hometown — a shepherd village in the Judean hills, about ten miles south of Jerusalem. From here he walked north to Bethel." },
+  { key: "lachish",   name: "Lachish",   x: 282, y: 332, lx: 8,  ly: 12, blurb: "Judah's second city, guarding the lowlands. Amaziah was assassinated here; Sennacherib besieged it in 701 and decorated his Nineveh palace with the siege reliefs. Micah's home country (Moresheth) lay nearby." },
+  { key: "damascus",  name: "Damascus",  x: 470, y: 118, lx: 10, ly: 4,  blurb: "Capital of Aram — the northeastern pressure on Israel for over a century (Hazael, Ben-hadad). Sacked by Tiglath-Pileser III in 732." },
+  { key: "nineveh",   name: "Nineveh",   x: 730, y: 55,  lx: 10, ly: 12, blurb: "The Assyrian capital. Jonah's reluctant mission field; Nahum's doom oracle. Destroyed by Medes and Babylonians in 612." },
+  { key: "babylon",   name: "Babylon",   x: 770, y: 255, lx: 11, ly: 4,  blurb: "Nebuchadnezzar's capital and the exile's address. Ezekiel ministered among the deportees by the Chebar canal; Daniel served in the court. Fell to Cyrus in 539 (Dan 5)." },
+  { key: "susa",      name: "Susa",      x: 915, y: 235, lx: 0,  ly: -12, lanchor: "middle", blurb: "Persian winter citadel. Esther's story unfolds here; Nehemiah was cupbearer here before returning to Jerusalem (Neh 1:1)." },
+  { key: "memphis",   name: "Memphis",   x: 112, y: 478, lx: 0,  ly: 16, lanchor: "middle", blurb: "Ancient Egyptian capital (biblical Noph). Judean refugees — Jeremiah forced along with them — fled to Egypt after 586 (Jer 43–44)." },
+  { key: "megiddo",   name: "Megiddo",   x: 305, y: 160, lx: 10, ly: -6, minor: true, blurb: "The crossroads fortress of the Jezreel valley. Josiah died here intercepting Pharaoh Necho in 609." },
+  { key: "carchemish", name: "Carchemish", x: 556, y: 38, lx: 10, ly: 4, minor: true, blurb: "Euphrates crossing where Nebuchadnezzar crushed Egypt in 605 — the moment Babylon became master of the world, and the year Daniel was deported." }
+];
+
+// Prophets whose books name NO ministry location. Their pins are drawn as open
+// (hollow, dashed) rings: placement in Judah/Jerusalem is inferred from each
+// book's audience and concerns — a reasoned convention, not a stated datum.
+var INFERRED = { "Joel": 1, "Obadiah": 1, "Nahum": 1, "Zephaniah": 1, "Habakkuk": 1 };
+
+// Where each prophet ministered. Each place has fixed pin slots (tip coordinates)
+// and a label mode: 'below' (name+role under the pin) or 'left' (labels to the
+// left of the pin, over the empty coastal strip).
+var PLACES = {
+  jerusalem: { slots: [[296, 278], [296, 238], [296, 318]], mode: 'left' },  // hill country W of the city
+  samaria:   { slots: [[272, 186]], mode: 'below' },
+  bethel:    { slots: [[392, 248]], mode: 'below' },
+  nineveh:   { slots: [[706, 92]],  mode: 'below' },
+  babylon:   { slots: [[738, 226], [792, 186]], mode: 'below' },
+  lachish:   { slots: [[250, 366]], mode: 'below' },
+  egypt:     { slots: [[148, 452]], mode: 'below' }
+};
+function placeOf(p, yr) {
+  switch (p.name) {
+    case "Jonah":    return { key: "nineveh",   sub: "→ Nineveh" };
+    case "Amos":     return { key: "bethel",    sub: "Tekoa → Bethel" };
+    case "Hosea":    return { key: "samaria",   sub: "the north" };
+    case "Micah":    return { key: "lachish",   sub: "Judean countryside" };
+    case "Ezekiel":  return { key: "babylon",   sub: "among the exiles" };
+    case "Daniel":   return { key: "babylon",   sub: "the court" };
+    case "Jeremiah": return yr <= 585 ? { key: "egypt", sub: "forced to Egypt" }
+                                      : { key: "jerusalem", sub: "Jerusalem" };
+    case "Obadiah":  return { key: "jerusalem", sub: "→ Edom" };
+    case "Nahum":    return { key: "jerusalem", sub: "→ Nineveh" };
+    case "Haggai": case "Zechariah": return { key: "jerusalem", sub: "returnees" };
+    case "Malachi":  return { key: "jerusalem", sub: "post-exilic Judah" };
+    default:         return { key: "jerusalem", sub: "Judah" };  // Joel, Isaiah, Zephaniah, Habakkuk
+  }
+}
+
+// Empire front keyframes: [yearBC, value] descending; null outside range = front off.
+var FRONT_FRAMES = {
+  egypt:   [[940, 380], [925, 520], [900, 340], [881, 130], [880, 0],
+            [612, 0], [611, 110], [609, 470], [606, 380], [605, 0]],
+  aram:    [[880, 70], [841, 250], [800, 280], [770, 180], [753, 135], [740, 175], [733, 150], [732, 0]],
+  assyria: [[745, 95], [732, 195], [722, 268], [710, 300], [701, 335], [663, 620], [640, 620], [627, 430], [616, 150], [612, 0]],
+  babylon: [[610, 1000], [605, 360], [597, 320], [587, 300], [586, 240], [540, 240], [539, 1000]],
+  persia:  [[542, 0], [538, 0.22], [400, 0.22]]
+};
+function interp(frames, y) {
+  if (y > frames[0][0] || y < frames[frames.length - 1][0]) return null;
+  for (var i = 0; i < frames.length - 1; i++) {
+    var y1 = frames[i][0], v1 = frames[i][1], y2 = frames[i + 1][0], v2 = frames[i + 1][1];
+    if (y <= y1 && y >= y2) {
+      var t = (y1 - y) / ((y1 - y2) || 1);
+      return v1 + (v2 - v1) * t;
+    }
+  }
+  return frames[frames.length - 1][1];
+}
+
+// Narration eras (from >= year >= to); exact event years override.
+var ERAS = [
+  [940, 932, "The united kingdom's last years. Solomon's son is about to refuse the elders' counsel — and split the nation in two (1 Kings 12)."],
+  [931, 926, "Two thrones now. Jeroboam I sets up golden calves at Bethel and Dan; Rehoboam holds Jerusalem. Egypt looms in the southwest."],
+  [925, 920, "Shishak's raid has stripped the temple treasures. Egypt's pressure crests, then begins to fade."],
+  [919, 881, "Dynasties churn in the north — conspiracy, assassination, a king burning his own palace down around himself. Aram-Damascus rises in the northeast."],
+  [880, 854, "Omri builds Samaria; Ahab marries Jezebel of Sidon. Aram presses from the northeast while Baal worship spreads from within. Elijah confronts the throne — he left no book; this map tracks the writing prophets."],
+  [853, 847, "After Qarqar the coalition that resisted Assyria dissolves into local wars. Ahab dies at Ramoth-gilead."],
+  [846, 841, "Hazael seizes the throne of Damascus. Aram's pressure on Israel becomes a vice. (Obadiah's early dating sits near here — the raid of Jehoram's day, 2 Chr 21.)"],
+  [840, 815, "Hazael grinds Israel down to 'fifty horsemen, ten chariots' (2 Kings 13:7). The northeastern front is at full strength."],
+  [814, 794, "Aram weakens as Assyria distracts it. Jehoash recovers cities; Israel breathes again."],
+  [793, 761, "Jeroboam II restores Israel's borders to near-Solomonic reach. Outward prosperity, inward rot. Jonah is sent east — to Nineveh, the future destroyer's capital."],
+  [760, 746, "<strong>Look north:</strong> Amos — a southern shepherd from Tekoa — stands at Bethel, while Hosea preaches nearby. <strong>Two prophets, one decade, the same doomed kingdom.</strong> Jeroboam II's prosperous, rotting reign is ending."],
+  [745, 733, "Tiglath-Pileser III has seized Assyria's throne — watch the red front gather in the north. Menahem pays tribute; Isaiah is called 'in the year King Uzziah died' (740)."],
+  [732, 723, "Damascus has fallen; the buffer is gone. Hoshea gambles on rebellion and the front reaches Samaria's gates. Isaiah and Micah preach in the south; Hosea in the dying north."],
+  [722, 702, "The northern kingdom is gone — deported east. Hosea's forty years end in the wreckage. Isaiah and Micah keep preaching as the red tide laps at Judah."],
+  [701, 687, "Jerusalem stood — Sennacherib's own annals admit it. Isaiah's word held. Judah survives, but as a vassal inside an Assyrian world."],
+  [686, 664, "The quiet, dark decades: Manasseh's long reign, the writing prophets silent for a generation, Assyria at maximum stretch."],
+  [663, 641, "Assyria sacks Thebes — the empire at its peak, and overstretched. Nahum announces Nineveh's doom: 'The LORD is slow to anger and great in power.'"],
+  [640, 628, "Young Josiah seeks the LORD; Zephaniah thunders that 'the Day of the LORD is near.' Watch the red front begin to recede."],
+  [627, 613, "Jeremiah is called (627) as Assyria crumbles. The map's colors are about to change — and the prophets are already gathering."],
+  [612, 610, "Nineveh is rubble. Egypt races up the coast to prop the remnant; Babylon rises in the east. Judah is caught between."],
+  [609, 606, "Josiah is dead at Megiddo. Habakkuk wrestles with God: why judge Judah with the wicked Babylonians? 'The just shall live by his faith' (2:4)."],
+  [605, 599, "<strong>The storm has broken from the east.</strong> Daniel, a teenager, is already in Babylon; Jeremiah preaches on in Jerusalem; Jehoiakim burns the scroll."],
+  [598, 587, "Ten thousand captives go east with Ezekiel (597). Zedekiah rebels anyway. By the Chebar canal, Ezekiel watches the glory leave the temple."],
+  [586, 581, "The city is fallen; the temple burned. Lamentations is what Jeremiah said the year it happened. He is dragged west to Egypt as the exiles walk east."],
+  [580, 540, "The map at its darkest — and the word has not stopped: two prophets minister from inside the catastrophe, Ezekiel among the deportees (until 571) and Daniel in the palace of the destroyer."],
+  [539, 538, "In a single night Babylon falls to Cyrus; within a year the decree of return is issued (Ezra 1)."],
+  [537, 521, "Home — to rubble. The first returnees raise an altar, lay a foundation, and stall for sixteen years."],
+  [520, 517, "Haggai preaches four dated sermons in four months; Zechariah joins him. The temple build restarts under a settled Persian peace."],
+  [516, 501, "The second temple stands — seventy years after the first burned. The crisis has changed: not invasion now, but apathy."],
+  [500, 459, "Esther's story unfolds at Susa. The covenant people live scattered under a Persian peace stretching from India to Cush."],
+  [458, 446, "Ezra restores the Torah in Jerusalem — reform from the book, the pattern Josiah set."],
+  [445, 431, "Nehemiah rebuilds the walls in 52 days. Malachi presses a cold-hearted people: 'I have loved you,' says the LORD."],
+  [430, 400, "The last prophetic voice falls silent. Four centuries of waiting begin — until a voice cries in the wilderness (Mal 3:1; 4:5)."]
+];
+
+// ============================================================
+// STATE + HELPERS
+// ============================================================
+var year = 754;
+var useAltDates = false;
+var playing = false, playTimer = null;
+var SPAN = TIMELINE_START - TIMELINE_END;
+var SVG_NS = 'http://www.w3.org/2000/svg';
+
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function clampYear(y) { return Math.max(TIMELINE_END, Math.min(TIMELINE_START, Math.round(y))); }
+function pct(y) { return ((TIMELINE_START - y) / SPAN * 100); }
+function dateRange(s, e) { return s === e ? s + ' BC' : s + '–' + e + ' BC'; }
+function pWindow(p) {
+  return (p.debated && useAltDates) ? [p.altStart, p.altEnd] : [p.start, p.end];
+}
+function activeKings(list, y) {
+  return list.filter(function (k) { return y <= k.start && y >= k.end; })
+             .sort(function (a, b) { return b.start - a.start; });
+}
+function activeProphets(y) {
+  return prophets.filter(function (p) { var w = pWindow(p); return y <= w[0] && y >= w[1]; });
+}
+function activeEmpires(y) {
+  return empires.filter(function (e) { return y <= e.start && y >= e.end; });
+}
+
+function svgEl(tag, attrs, parent) {
+  var el = document.createElementNS(SVG_NS, tag);
+  for (var k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+function makeButtonG(parent, label) {
+  var g = svgEl('g', { tabindex: '0', role: 'button', 'class': 'tappable' }, parent);
+  g.setAttribute('aria-label', label);
+  g.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.dispatchEvent(new Event('click')); }
+  });
+  return g;
+}
+
+// ============================================================
+// DETAIL CARD
+// ============================================================
+var card = document.getElementById('card');
+var cardBody = document.getElementById('cardBody');
+document.getElementById('cardClose').addEventListener('click', function () { card.classList.add('hidden'); });
+// (Escape handling lives in the combined keydown handler in the tour section below:
+//  Esc closes the card first; a second Esc exits the tour to free exploration.)
+
+function openCard(html) { cardBody.innerHTML = html; card.classList.remove('hidden'); card.scrollTop = 0; }
+
+function kingCardHTML(k, realm) {
+  return '<h3>' + esc(k.name) + '</h3>' +
+    '<div class="tagline"><span class="tag q-' + k.quality + '">' + k.quality + '</span>' +
+    '<span class="tag">' + realm + '</span> ' + dateRange(k.start, k.end) + '</div>' +
+    '<div class="body">' + esc(k.fact) + '</div>';
+}
+function showKing(k, realm) { openCard(kingCardHTML(k, realm)); }
+
+function showThrone(realm, list) {
+  var kings = activeKings(list, year);
+  var capital = realm === 'Israel' ? 'Samaria' : 'Jerusalem';
+  var html = '<h3>The throne at ' + capital + '</h3>' +
+    '<div class="tagline"><span class="tag">' + realm + ' · ' + year + ' BC</span>' +
+    (kings.length > 1 ? ' co-regency — the overlap is the historical fact' : '') + '</div>';
+  kings.forEach(function (k) {
+    html += '<div class="king-block"><h4>' + esc(k.name) +
+      ' <span class="tag q-' + k.quality + '">' + k.quality + '</span></h4>' +
+      '<div class="tagline">' + dateRange(k.start, k.end) + '</div>' +
+      '<div class="body">' + esc(k.fact) + '</div></div>';
+  });
+  openCard(html);
+}
+
+function showProphet(p) {
+  var w = pWindow(p);
+  var html = '<h3>' + esc(p.name) + '</h3>' +
+    '<div class="tagline"><span class="tag" style="background:rgba(212,168,83,0.2);color:var(--accent)">Prophet</span>' +
+    dateRange(w[0], w[1]) + (p.debated ? ' (shown: ' + (useAltDates ? 'alternative' : 'traditional') + ' dating)' : '') + '</div>' +
+    '<div class="body">' + esc(p.fact) + '</div>' +
+    '<div class="kv"><strong>Audience:</strong> ' + esc(p.audience) + ' &nbsp;·&nbsp; <strong>Anchor:</strong> ' + esc(p.anchor) + '</div>';
+  if (INFERRED[p.name]) {
+    html += '<div class="note"><strong>Open-ring pin — location inferred.</strong> The book of ' + esc(p.name) +
+      ' names no ministry location. The pin stands in Judah/Jerusalem by inference from the book’s audience and concerns — a placement convention, not a stated datum. Where the pin’s sub-label carries an arrow ("→"), it marks an audience addressed at a distance.</div>';
+  }
+  if (p.debated) {
+    html += '<div class="note">Both datings are held by conservative interpreters — an intra-conservative debate, toggleable below the timeline. Traditional: ' +
+      dateRange(p.start, p.end) + ' · Alternative: ' + dateRange(p.altStart, p.altEnd) + '.</div>';
+  }
+  if (p.canonNote) html += '<div class="note">' + esc(p.canonNote) + '</div>';
+  openCard(html);
+}
+
+function showEmpire(emp) {
+  openCard('<h3>' + esc(emp.name) + '</h3>' +
+    '<div class="tagline"><span class="tag">Empire</span>' + dateRange(emp.start, emp.end) +
+    ' (' + (emp.start - emp.end) + ' years of dominance)</div>' +
+    '<div class="body">' + esc(emp.note) + '</div>');
+}
+function showEvent(ev) {
+  openCard('<h3>' + esc(ev.label) + '</h3>' +
+    '<div class="tagline"><span class="tag">' + (ev.major ? 'Major event' : 'Event') + '</span>' + ev.year + ' BC</div>' +
+    '<div class="body">' + esc(ev.note) + '</div>');
+}
+function showSite(s) {
+  openCard('<h3>' + esc(s.name) + '</h3>' +
+    '<div class="tagline"><span class="tag">Place</span>stylized location</div>' +
+    '<div class="body">' + esc(s.blurb) + '</div>');
+}
+
+// ============================================================
+// BUILD MAP LAYERS
+// ============================================================
+var sitesLayer = document.getElementById('sitesLayer');
+var siteGroups = {};
+SITES.forEach(function (s) {
+  var g = makeButtonG(sitesLayer, s.name + ' (place)');
+  siteGroups[s.key] = g;
+  g.classList.add('site-g');
+  svgEl('rect', { x: s.x - 26, y: s.y - 20, width: 52, height: 40, 'class': 'site-hit' }, g);
+  svgEl('circle', { cx: s.x, cy: s.y, r: s.minor ? 3 : 4.2, 'class': 'site-dot' + (s.minor ? ' minor' : '') }, g);
+  var t = svgEl('text', { x: s.x + s.lx, y: s.y + s.ly, 'class': 'geo-label' }, g);
+  if (s.lanchor) t.setAttribute('text-anchor', s.lanchor);
+  if (s.minor) t.setAttribute('opacity', '0.7');
+  t.style.paintOrder = 'stroke'; t.style.stroke = '#0f1114'; t.style.strokeWidth = '3px';
+  t.textContent = s.name;
+  g.addEventListener('click', function () { showSite(s); });
+});
+
+// Thrones: crown groups for Samaria + Jerusalem, fallen markers, temple, returnee flag
+var thronesLayer = document.getElementById('thronesLayer');
+var CROWN_D = 'M-10 3 L-10 -7 L-5 -2 L0 -9 L5 -2 L10 -7 L10 3 Z';
+
+function buildThrone(x, y, realm, list) {
+  var g = makeButtonG(thronesLayer, 'Sitting king(s), ' + realm);
+  g.classList.add('anim');
+  g.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  svgEl('rect', { x: -16, y: -16, width: 110, height: 30, fill: 'transparent' }, g);
+  var poly = svgEl('path', { d: CROWN_D, 'class': 'crown-poly', stroke: '#0f1114', 'stroke-width': '1' }, g);
+  var lbl = svgEl('text', { x: 15, y: 1, 'class': 'crown-label' }, g);
+  g.addEventListener('click', function () { showThrone(realm, list); });
+  return { g: g, poly: poly, lbl: lbl };
+}
+var throneN = buildThrone(332, 176, 'Israel', northKings);
+var throneS = buildThrone(376, 296, 'Judah', southKings);
+
+function buildStatus(x, y, label, onClick) {
+  var g = makeButtonG(thronesLayer, label);
+  g.classList.add('anim');
+  g.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  svgEl('rect', { x: -14, y: -14, width: 120, height: 26, fill: 'transparent' }, g);
+  var poly = svgEl('path', { d: CROWN_D, fill: '#585550', stroke: '#0f1114', 'stroke-width': '1' }, g);
+  svgEl('line', { x1: -13, y1: -12, x2: 13, y2: 6, stroke: '#b5442d', 'stroke-width': '2' }, g);
+  var lbl = svgEl('text', { x: 16, y: 1, 'class': 'status-label' }, g);
+  g.addEventListener('click', onClick);
+  return { g: g, lbl: lbl, poly: poly };
+}
+var fallenN = buildStatus(332, 176, 'Northern kingdom fallen', function () {
+  showEvent(events.filter(function (e) { return e.year === 722; })[0]);
+});
+var fallenS = buildStatus(376, 296, 'Jerusalem destroyed', function () {
+  showEvent(events.filter(function (e) { return e.year === 586; })[0]);
+});
+
+// Returnees flag (Jerusalem, post-538, no king)
+var flagS = makeButtonG(thronesLayer, 'Returnees under Persia');
+flagS.classList.add('anim');
+flagS.style.transform = 'translate(376px,296px)';
+svgEl('rect', { x: -12, y: -18, width: 120, height: 30, fill: 'transparent' }, flagS);
+svgEl('line', { x1: 0, y1: 4, x2: 0, y2: -14, stroke: '#d4a853', 'stroke-width': '2' }, flagS);
+svgEl('path', { d: 'M0 -14 L13 -10 L0 -6 Z', fill: '#d4a853' }, flagS);
+var flagLbl = svgEl('text', { x: 17, y: 1, 'class': 'status-label' }, flagS);
+flagLbl.textContent = 'returnees · no king';
+flagS.addEventListener('click', function () {
+  showEvent(events.filter(function (e) { return e.year === 538; })[0]);
+});
+
+// Temple glyph at Jerusalem
+var templeG = makeButtonG(thronesLayer, 'The temple');
+templeG.classList.add('anim');
+templeG.style.transform = 'translate(328px,282px)';
+svgEl('rect', { x: -12, y: -12, width: 24, height: 22, fill: 'transparent' }, templeG);
+var templePoly = svgEl('path', { d: 'M-8 5 L-8 -2 L-11 -2 L0 -9 L11 -2 L8 -2 L8 5 Z M-4 5 L-4 -2 M0 5 L0 -2 M4 5 L4 -2', fill: 'none', 'stroke-width': '1.6' }, templeG);
+templeG.addEventListener('click', function () {
+  var state = year > 586 ? '<strong>Standing.</strong> Solomon’s temple (built ~966) is the center of Judah’s worship — and of every reform.' :
+              year > 516 ? '<strong>Burned (586).</strong> Nebuchadnezzar destroyed the temple. The exiles sing, “How shall we sing the LORD’s song in a strange land?”' :
+              '<strong>Rebuilt (516).</strong> The Second Temple stands — completed seventy years after the first burned (Ezra 6), preached back to life by Haggai and Zechariah.';
+  openCard('<h3>The temple</h3><div class="tagline"><span class="tag">Jerusalem · ' + year + ' BC</span></div><div class="body">' + state + '</div>');
+});
+
+// Prophet pins
+var pinsLayer = document.getElementById('pinsLayer');
+var PIN_D = 'M0 0 C-2 -4 -9 -9 -9 -16 A9 9 0 1 1 9 -16 C9 -9 2 -4 0 0 Z';
+var pinEls = {};
+prophets.forEach(function (p) {
+  var inf = !!INFERRED[p.name];
+  var g = makeButtonG(pinsLayer, 'Prophet ' + p.name + (inf ? ' (map location inferred from audience)' : ''));
+  g.classList.add('anim', 'off');
+  svgEl('rect', { x: -38, y: -42, width: 76, height: 76, fill: 'transparent' }, g);
+  var body = svgEl('g', { 'class': 'pin-body' }, g);
+  if (inf) {
+    // open ring: location inferred from audience (see legend + footer)
+    svgEl('path', { d: PIN_D, fill: 'rgba(15,17,20,0.85)', stroke: '#d4a853', 'stroke-width': '1.6', 'stroke-dasharray': '3 2.5' }, body);
+    svgEl('circle', { cx: 0, cy: -16, r: 3.4, fill: 'none', stroke: '#d4a853', 'stroke-width': '1.2' }, body);
+  } else {
+    svgEl('path', { d: PIN_D, fill: '#d4a853', stroke: '#0f1114', 'stroke-width': '1.2' }, body);
+    svgEl('circle', { cx: 0, cy: -16, r: 3.4, fill: '#0f1114' }, body);
+  }
+  var nm = svgEl('text', { 'class': 'pin-label' }, g);
+  nm.textContent = p.name;
+  var sub = svgEl('text', { 'class': 'pin-sub' }, g);
+  g.addEventListener('click', function () { showProphet(p); });
+  pinEls[p.name] = { g: g, nm: nm, sub: sub };
+});
+function setPinLabelMode(el, mode) {
+  if (mode === 'left') {
+    el.nm.setAttribute('x', -14); el.nm.setAttribute('y', -10);
+    el.nm.setAttribute('text-anchor', 'end');
+    el.sub.setAttribute('x', -14); el.sub.setAttribute('y', 3);
+    el.sub.setAttribute('text-anchor', 'end');
+  } else {
+    el.nm.setAttribute('x', 0); el.nm.setAttribute('y', 14);
+    el.nm.setAttribute('text-anchor', 'middle');
+    el.sub.setAttribute('x', 0); el.sub.setAttribute('y', 27);
+    el.sub.setAttribute('text-anchor', 'middle');
+  }
+}
+
+// ============================================================
+// BUILD SCRUBBER
+// ============================================================
+var rowEvents = document.getElementById('rowEvents');
+var rowNorth = document.getElementById('rowNorth');
+var rowSouth = document.getElementById('rowSouth');
+var rowProphets = document.getElementById('rowProphets');
+var rowEmpires = document.getElementById('rowEmpires');
+var rowsEl = document.getElementById('rows');
+var axisEl = document.getElementById('axis');
+var handleEl = document.getElementById('handle');
+var hknob = document.getElementById('hknob');
+
+function barGeom(s, e) {
+  return 'left:' + pct(s).toFixed(3) + '%;width:' + Math.max((s - e) / SPAN * 100, 0.28).toFixed(3) + '%;';
+}
+
+function buildKingRow(row, list, realm) {
+  list.forEach(function (k) {
+    var b = document.createElement('button');
+    b.className = 'kbar q-' + k.quality;
+    b.style.cssText = barGeom(k.start, k.end);
+    b.setAttribute('aria-label', k.name + ', ' + realm + ', ' + dateRange(k.start, k.end) + ', ' + k.quality);
+    b.title = k.name;
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setYear(Math.round((k.start + k.end) / 2));
+      showKing(k, realm);
+    });
+    row.appendChild(b);
+  });
+}
+buildKingRow(rowNorth, northKings, 'King of Israel');
+buildKingRow(rowSouth, southKings, 'King of Judah');
+
+var lastEvPct = -10, lastLow = true;
+events.forEach(function (ev) {
+  var b = document.createElement('button');
+  var p = pct(ev.year);
+  var low = (p - lastEvPct < 1.5) ? !lastLow : false;
+  lastEvPct = p; lastLow = low;
+  b.className = 'edot' + (ev.major ? ' major' : '') + (low ? ' low' : '');
+  b.style.left = p.toFixed(3) + '%';
+  b.setAttribute('aria-label', 'Event: ' + ev.label + ', ' + ev.year + ' BC');
+  b.title = ev.label + ' (' + ev.year + ')';
+  b.addEventListener('click', function (e) {
+    e.stopPropagation(); setYear(ev.year); showEvent(ev);
+  });
+  rowEvents.appendChild(b);
+});
+
+empires.forEach(function (emp) {
+  var b = document.createElement('button');
+  b.className = 'eblock ' + emp.cls;
+  b.style.cssText = barGeom(emp.start, emp.end);
+  b.setAttribute('aria-label', 'Empire: ' + emp.name + ', ' + dateRange(emp.start, emp.end));
+  if ((emp.start - emp.end) / SPAN > 0.05) b.textContent = emp.short;
+  b.title = emp.name;
+  b.addEventListener('click', function (e) { e.stopPropagation(); showEmpire(emp); });
+  rowEmpires.appendChild(b);
+});
+
+// transition guides at empire color changes
+[745, 612, 605, 539].forEach(function (y) {
+  var d = document.createElement('div');
+  d.className = 'tguide';
+  d.style.left = pct(y).toFixed(3) + '%';
+  rowsEl.appendChild(d);
+});
+
+// prophets row with lane assignment (includes ghost alt windows)
+function buildProphetRow() {
+  rowProphets.querySelectorAll('.ptick').forEach(function (n) { n.remove(); });
+  var items = [];
+  prophets.forEach(function (p) {
+    var w = pWindow(p);
+    items.push({ p: p, s: w[0], e: w[1], ghost: false });
+    if (p.debated) {
+      var alt = useAltDates ? [p.start, p.end] : [p.altStart, p.altEnd];
+      items.push({ p: p, s: alt[0], e: alt[1], ghost: true });
+    }
+  });
+  items.sort(function (a, b) { return b.s - a.s; });
+  var lanes = [];
+  items.forEach(function (it) {
+    var lane = -1;
+    for (var i = 0; i < lanes.length; i++) { if (lanes[i] > it.s) { lane = i; break; } }
+    if (lane === -1) { lane = lanes.length; lanes.push(0); }
+    lanes[lane] = it.e;
+    it.lane = lane;
+  });
+  items.forEach(function (it) {
+    var b = document.createElement('button');
+    b.className = 'ptick' + (it.ghost ? ' ghost' : (it.p.debated ? ' striped' : ''));
+    b.style.cssText = barGeom(it.s, it.e) + 'top:' + (3 + it.lane * 11) + 'px;';
+    b.setAttribute('aria-label', 'Prophet ' + it.p.name + ', ' + dateRange(it.s, it.e) +
+      (it.ghost ? ' (alternative conservative dating)' : ''));
+    b.title = it.p.name + (it.ghost ? ' (alt. dating)' : '');
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (it.ghost) { useAltDates = !useAltDates; syncDateToggle(); buildProphetRow(); }
+      setYear(Math.round((it.s + it.e) / 2));
+      showProphet(it.p);
+    });
+    rowProphets.appendChild(b);
+  });
+}
+buildProphetRow();
+
+// axis ticks
+[900, 850, 800, 750, 700, 650, 600, 550, 500, 450, 400].forEach(function (y) {
+  var t = document.createElement('div');
+  t.className = 'atick' + (y === 400 ? ' edge' : '');
+  t.style.left = pct(y).toFixed(3) + '%';
+  t.textContent = (y % 100 === 0) ? y + ' BC' : y;
+  if (y % 100 !== 0) t.style.color = 'var(--text-dim)';
+  axisEl.appendChild(t);
+});
+
+// ============================================================
+// RENDER
+// ============================================================
+var yearNum = document.getElementById('yearNum');
+var empiresNow = document.getElementById('empiresNow');
+var nText = document.getElementById('nText');
+var nLabel = document.getElementById('nLabel');
+var fEls = {
+  egypt: document.getElementById('fEgypt'),
+  aram: document.getElementById('fAram'),
+  assyria: document.getElementById('fAssyria'),
+  babylon: document.getElementById('fBabylon'),
+  persia: document.getElementById('fPersia')
+};
+
+function renderFronts() {
+  var v;
+  v = interp(FRONT_FRAMES.egypt, year);
+  fEls.egypt.style.r = (v === null ? 0 : v) + 'px';
+  v = interp(FRONT_FRAMES.aram, year);
+  fEls.aram.style.r = (v === null ? 0 : v) + 'px';
+  v = interp(FRONT_FRAMES.assyria, year);
+  fEls.assyria.style.opacity = (v === null || v <= 0) ? 0 : 1;
+  fEls.assyria.style.transform = 'translateY(' + (v === null ? 0 : v) + 'px)';
+  v = interp(FRONT_FRAMES.babylon, year);
+  fEls.babylon.style.opacity = (v === null || v >= 1000) ? 0 : 1;
+  fEls.babylon.style.transform = 'translateX(' + ((v === null ? 1000 : v) - 1000) + 'px)';
+  v = interp(FRONT_FRAMES.persia, year);
+  fEls.persia.style.opacity = (v === null ? 0 : v);
+}
+
+function renderThrones() {
+  var nk = activeKings(northKings, year);
+  if (year < 722) {
+    throneN.g.classList.add('off');
+    fallenN.g.classList.remove('off');
+    fallenN.lbl.textContent = 'fell 722 · deported';
+  } else {
+    fallenN.g.classList.add('off');
+    if (nk.length) {
+      throneN.g.classList.remove('off');
+      throneN.poly.setAttribute('fill', 'var(--' + nk[0].quality + ')');
+      throneN.lbl.textContent = nk.map(function (k) { return k.name; }).join(' · ');
+    } else { throneN.g.classList.add('off'); }
+  }
+  var sk = activeKings(southKings, year);
+  if (year < 586) {
+    throneS.g.classList.add('off');
+    if (year > 538) {
+      fallenS.g.classList.remove('off'); flagS.classList.add('off');
+      fallenS.lbl.textContent = 'destroyed 586 · exile';
+    } else {
+      fallenS.g.classList.add('off'); flagS.classList.remove('off');
+    }
+  } else {
+    fallenS.g.classList.add('off'); flagS.classList.add('off');
+    if (sk.length) {
+      throneS.g.classList.remove('off');
+      throneS.poly.setAttribute('fill', 'var(--' + sk[0].quality + ')');
+      throneS.lbl.textContent = sk.map(function (k) { return k.name; }).join(' · ');
+    } else { throneS.g.classList.add('off'); }
+  }
+  // temple
+  templePoly.setAttribute('stroke', year > 586 ? '#d4a853' : (year > 516 ? '#585550' : '#d4a853'));
+  templeG.style.opacity = (year > 586 || year <= 516) ? 1 : 0.55;
+}
+
+function renderPins() {
+  var act = activeProphets(year);
+  var groups = {};
+  act.forEach(function (p) {
+    var pl = placeOf(p, year);
+    (groups[pl.key] = groups[pl.key] || []).push({ p: p, sub: pl.sub });
+  });
+  var positioned = {};
+  Object.keys(groups).forEach(function (key) {
+    var place = PLACES[key];
+    var arr = groups[key];
+    arr.sort(function (a, b) { return a.p.name < b.p.name ? -1 : 1; });
+    arr.forEach(function (it, i) {
+      var slot = place.slots[Math.min(i, place.slots.length - 1)];
+      var extra = Math.max(0, i - (place.slots.length - 1)) * 46;  // overflow fallback
+      positioned[it.p.name] = { x: slot[0] + extra, y: slot[1], sub: it.sub, mode: place.mode };
+    });
+  });
+  prophets.forEach(function (p) {
+    var el = pinEls[p.name];
+    var pos = positioned[p.name];
+    if (pos) {
+      el.g.classList.remove('off');
+      el.g.style.transform = 'translate(' + pos.x + 'px,' + pos.y + 'px)';
+      el.sub.textContent = pos.sub;
+      setPinLabelMode(el, pos.mode);
+    } else {
+      el.g.classList.add('off');
+    }
+  });
+  // Amos's walk from Tekoa
+  document.getElementById('roadAmos').classList.toggle('on', !!positioned['Amos']);
+}
+
+function renderRoads() {
+  document.getElementById('roadDeport').classList.toggle('on', year <= 722 && year >= 700);
+  document.getElementById('roadExile').classList.toggle('on', year <= 605 && year >= 539);
+  document.getElementById('roadReturn').classList.toggle('on', year <= 538 && year >= 515);
+  document.getElementById('roadEgyptFlight').classList.toggle('on', year <= 586 && year >= 578);
+}
+
+function renderReadout() {
+  yearNum.textContent = year;
+  var act = activeEmpires(year);
+  empiresNow.innerHTML = '';
+  if (!act.length) {
+    var s = document.createElement('span');
+    s.className = 'emp-chip none'; s.textContent = 'no dominant empire';
+    empiresNow.appendChild(s);
+  }
+  act.forEach(function (emp) {
+    var b = document.createElement('button');
+    b.className = 'emp-chip ' + emp.cls;
+    b.textContent = emp.short;
+    b.setAttribute('aria-label', 'Dominant empire: ' + emp.name);
+    b.addEventListener('click', function () { showEmpire(emp); });
+    empiresNow.appendChild(b);
+  });
+}
+
+function renderNarration() {
+  var ev = null;
+  for (var i = 0; i < events.length; i++) if (events[i].year === year) { ev = events[i]; break; }
+  if (ev) {
+    nLabel.textContent = ev.year + ' BC · ' + ev.label;
+    nText.innerHTML = esc(ev.note);
+    return;
+  }
+  nLabel.textContent = 'This year on the map';
+  for (var j = 0; j < ERAS.length; j++) {
+    if (year <= ERAS[j][0] && year >= ERAS[j][1]) { nText.innerHTML = ERAS[j][2]; return; }
+  }
+  nText.textContent = '';
+}
+
+function render() {
+  renderReadout();
+  renderNarration();
+  renderFronts();
+  renderThrones();
+  renderPins();
+  renderRoads();
+  handleEl.style.left = pct(year).toFixed(3) + '%';
+  hknob.setAttribute('aria-valuenow', String(year));
+  hknob.setAttribute('aria-valuetext', year + ' BC');
+}
+
+function setYear(y) { year = clampYear(y); render(); }
+
+// ============================================================
+// INTERACTIONS
+// ============================================================
+// Scrub: drag anywhere on rows; tap background to jump
+var dragging = false, dragMoved = false, downX = 0;
+function xToYear(clientX) {
+  var r = rowsEl.getBoundingClientRect();
+  var f = (clientX - r.left) / r.width;
+  return clampYear(TIMELINE_START - f * SPAN);
+}
+rowsEl.addEventListener('pointerdown', function (e) {
+  if (e.button !== undefined && e.button !== 0) return;
+  dragging = true; dragMoved = false; downX = e.clientX;
+  rowsEl.setPointerCapture(e.pointerId);
+});
+rowsEl.addEventListener('pointermove', function (e) {
+  if (!dragging) return;
+  if (!dragMoved && Math.abs(e.clientX - downX) > 4) {
+    dragMoved = true;
+    document.body.classList.add('fast');
+  }
+  if (dragMoved) setYear(xToYear(e.clientX));
+});
+function endDrag(e) {
+  if (!dragging) return;
+  dragging = false;
+  document.body.classList.remove('fast');
+  if (dragMoved) {
+    // swallow the click that follows a drag
+    rowsEl.addEventListener('click', function swallow(ev) {
+      ev.stopPropagation(); ev.preventDefault();
+      rowsEl.removeEventListener('click', swallow, true);
+    }, true);
+  }
+}
+rowsEl.addEventListener('pointerup', endDrag);
+rowsEl.addEventListener('pointercancel', endDrag);
+rowsEl.addEventListener('click', function (e) {
+  if (e.target.closest('button')) return;
+  setYear(xToYear(e.clientX));
+});
+
+// keyboard on handle
+hknob.addEventListener('keydown', function (e) {
+  var step = e.shiftKey ? 10 : 1;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setYear(year + step); e.preventDefault(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setYear(year - step); e.preventDefault(); }
+  else if (e.key === 'PageUp') { setYear(year + 25); e.preventDefault(); }
+  else if (e.key === 'PageDown') { setYear(year - 25); e.preventDefault(); }
+  else if (e.key === 'Home') { setYear(TIMELINE_START); e.preventDefault(); }
+  else if (e.key === 'End') { setYear(TIMELINE_END); e.preventDefault(); }
+});
+
+// jump chips
+document.querySelectorAll('.chip.jump').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    stopPlay();
+    setYear(parseInt(btn.dataset.year, 10));
+  });
+});
+
+// play
+var playBtn = document.getElementById('playBtn');
+var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopPlay() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  playing = false;
+  playBtn.innerHTML = '&#9654; Play';
+  playBtn.setAttribute('aria-pressed', 'false');
+  document.body.classList.remove('fast');
+}
+playBtn.addEventListener('click', function () {
+  if (playing) { stopPlay(); return; }
+  playing = true;
+  playBtn.innerHTML = '&#10074;&#10074; Pause';
+  playBtn.setAttribute('aria-pressed', 'true');
+  document.body.classList.add('fast');
+  if (year <= TIMELINE_END) year = TIMELINE_START;
+  playTimer = setInterval(function () {
+    if (year <= TIMELINE_END) { stopPlay(); return; }
+    setYear(year - 1);
+  }, reduceMotion ? 220 : 90);
+});
+
+// dating toggle
+var dateToggle = document.getElementById('dateToggle');
+function syncDateToggle() {
+  dateToggle.setAttribute('aria-pressed', String(useAltDates));
+  dateToggle.innerHTML = 'Obadiah &amp; Joel dates: <strong style="color:var(--accent)">&nbsp;' +
+    (useAltDates ? 'late (alternative)' : 'early (traditional)') + '</strong>';
+}
+dateToggle.addEventListener('click', function () {
+  useAltDates = !useAltDates;
+  syncDateToggle();
+  buildProphetRow();
+  render();
+});
+
+// ============================================================
+// WATCH THE STORM — seven-stop guided tour (the default landing mode)
+// Each stop frames the map at a year (or animates a short span),
+// dims non-participants, and tells the stop's story in the card.
+// ============================================================
+var TOUR = [
+  { label: '~760 BC', title: 'The Golden Calm', from: 775, to: 755,
+    focus: ['P:Amos', 'P:Hosea', 'P:Jonah', 'TN', 'TS', 'S:tekoa', 'S:bethel', 'S:nineveh', 'S:samaria'],
+    where: '<strong>Jeroboam II</strong> reigns at Samaria, <strong>Uzziah</strong> at Jerusalem — both kingdoms prosperous. <strong>Amos</strong> stands at Bethel with the dashed walk-line back to Tekoa; <strong>Hosea</strong> has just begun in the north; and as this stop opened, <strong>Jonah</strong>&rsquo;s lone pin stood far to the northeast — at Nineveh.',
+    what: 'Borders near-Solomonic, markets full, shrines crowded. God sends a shepherd from the Judean village of Tekoa twenty-odd miles north to the royal shrine at Bethel (Amos 7) — and sends Jonah some six hundred miles east, to the capital of the empire that will one day destroy the north (2 Kings 14:25; Jonah 1).',
+    so: '<em>Amos walked north</em> — a southern shepherd preaching in the northern shrine; the walk-line on this map is the whole book of Amos in one stroke. And <em>Jonah is the only prophet sent to the enemy&rsquo;s capital</em> — one pin at Nineveh, alone, six hundred miles from every other prophet who ever appears on this map. The Assyrian storm is still thirty years away; even Damascus&rsquo;s old pressure is fading.',
+    counsel: 'Counsel is sent into prosperity before it is sent into catastrophe — the hardest counselee on this map is the one doing well.' },
+
+  { label: '745–732 BC', title: 'The Storm Gathers in the North', from: 750, to: 732,
+    focus: ['P:Hosea', 'P:Isaiah', 'P:Micah', 'TN', 'TS', 'S:damascus', 'S:samaria', 'S:jerusalem', 'S:lachish'],
+    where: '<strong>Tiglath-Pileser III</strong> takes Assyria&rsquo;s throne in 745 — watch the red front sweep down from the north. In its path: <strong>Hosea</strong> inside the doomed northern kingdom, <strong>Isaiah</strong> called in Jerusalem (740), <strong>Micah</strong> in the Judean countryside (735).',
+    what: 'Menahem buys survival with 1,000 talents of silver (2 Kings 15:19). Damascus — the old buffer — falls in 732, and Galilee and Transjordan are deported (2 Kings 15:29). The front now touches Israel itself.',
+    so: '<em>The prophets stand where the empire strikes.</em> As the red front advances, the gold pins appear in its path — not scattered at random, but planted in the very ground the storm is about to cross. A timeline can show you <strong>when</strong> they preached; only a map can show you that they stood <strong>in the way</strong>.',
+    counsel: 'When the ground starts moving, God does not evacuate his counselors — he deploys them into the path of the storm.' },
+
+  { label: '722 BC', title: 'Samaria Goes Dark', from: 724, to: 721,
+    focus: ['P:Hosea', 'P:Isaiah', 'P:Micah', 'FN', 'TS', 'S:samaria', 'S:jerusalem', 'S:lachish'],
+    where: '<strong>Hoshea</strong>, Israel&rsquo;s last king, in Assyrian chains; <strong>Hosea</strong>&rsquo;s forty years ending in the wreckage; <strong>Isaiah</strong> in Jerusalem; <strong>Micah</strong> watching from his farm country near Lachish.',
+    what: 'After a three-year siege by Shalmaneser V, Samaria falls (2 Kings 17). The deportation road runs east; foreigners are resettled in the emptied land — the origin of the Samaritans. The northern pins go out.',
+    so: 'A kingdom that had prophets standing inside it for a generation is simply gone, and refugees stream south into Judah. Micah had said it — &lsquo;Samaria shall become a heap&rsquo; (Mic 1:6) — not from a palace but from the Judean countryside, and in the same book he names Jerusalem next.',
+    counsel: 'When the worst actually happens, covenant counsel does not say &lsquo;I told you so&rsquo; — it moves in with the survivors.' },
+
+  { label: '701 BC', title: 'The Storm at the Gates', from: 710, to: 701,
+    focus: ['P:Isaiah', 'P:Micah', 'TS', 'TEMPLE', 'S:jerusalem', 'S:lachish'],
+    where: '<strong>Hezekiah</strong> on Judah&rsquo;s throne; <strong>Sennacherib</strong>&rsquo;s army — the army that erased Samaria — lapping around Jerusalem; <strong>Isaiah</strong>&rsquo;s pin inside the besieged city, at the king&rsquo;s side; <strong>Micah</strong> still preaching.',
+    what: 'Lachish falls and is carved onto Nineveh&rsquo;s palace walls; the red front closes over everything but one dot. The angel of the LORD strikes 185,000 in a night (2 Kings 19); Sennacherib&rsquo;s own annals concede that Jerusalem stood. The front recedes from the city without taking it — and rolls on elsewhere.',
+    so: 'Look where Isaiah stands: not at a safe distance from the crisis, but inside the one city on this map that the storm surrounds and cannot take. Every other capital the red front reached went dark; this one did not — because a word held it (Isa 37).',
+    counsel: 'Isaiah&rsquo;s counsel to a king mid-siege still works: take the worst letter in your life and spread it out before the LORD (2 Kings 19:14).' },
+
+  { label: '612–605 BC', title: 'The Power Flips East', from: 612, to: 605,
+    focus: ['P:Nahum', 'P:Jeremiah', 'P:Habakkuk', 'P:Daniel', 'TS', 'S:nineveh', 'S:megiddo', 'S:carchemish', 'S:jerusalem', 'S:babylon'],
+    where: 'This stop opens in 612 with <strong>Nahum</strong>&rsquo;s open-ring pin in Judah pointing at the city he addressed — <strong>Nineveh</strong>, now falling. <strong>Jeremiah</strong> and <strong>Habakkuk</strong> stand in Jerusalem; <strong>Josiah</strong> rides for Megiddo; <strong>Daniel</strong> is deported mid-stop (605).',
+    what: 'Nineveh falls to the Medes and Babylonians (612) — Nahum vindicated. Egypt lunges briefly up the coast (gold), killing Josiah at Megiddo (609); then Nebuchadnezzar crushes Egypt at Carchemish (605) and the purple front floods in from the east. The first deportation takes Daniel.',
+    so: 'The whole map rotates. For a century the storm came down from the <strong>north</strong>; now the colors flip and the threat comes from the <strong>east</strong>. Jeremiah, Habakkuk, and Daniel begin within a few years of each other — one catastrophe, three addresses — and Daniel&rsquo;s pin has already crossed to Babylon.',
+    counsel: 'Habakkuk argues with God about the storm&rsquo;s direction — and is allowed to. Protest belongs in counsel, so long as it ends at the watchpost (Hab 2:1).' },
+
+  { label: '586–571 BC', title: 'Exile: the Word Goes East', from: 589, to: 571,
+    focus: ['P:Jeremiah', 'P:Ezekiel', 'P:Daniel', 'FS', 'TS', 'TEMPLE', 'S:jerusalem', 'S:babylon', 'S:memphis'],
+    where: '<strong>Zedekiah</strong>, Judah&rsquo;s last king, blinded at Riblah; <strong>Jeremiah</strong> dragged west into Egypt as the exiles walk east; <strong>Ezekiel</strong> by the Chebar canal among the deportees; <strong>Daniel</strong> serving in the court of the king who burned the city.',
+    what: 'Jerusalem falls and the temple burns (586). The city&rsquo;s pin cluster empties — and reappears six hundred miles east, at the end of the exile road. By the canal, Ezekiel has already watched the glory leave the temple (Ezek 10–11); in the palace, Daniel interprets the destroyer&rsquo;s dreams.',
+    so: '<em>God&rsquo;s word follows His people into exile.</em> Watch the gold migrate: the pins move east with the deportation road, and the voice keeps speaking — no temple, no king, no land, and the word of the LORD does not go out when the lights do.',
+    counsel: 'Keep this frame for the counseling room: when someone&rsquo;s whole map goes dark — home, vocation, family, future — God&rsquo;s word does not stay behind in the rubble. It moves to the foreign address with them, and it keeps speaking.' },
+
+  { label: '538–430 BC', title: 'The Road Home', from: 538, to: 520,
+    focus: ['P:Haggai', 'P:Zechariah', 'FLAG', 'TEMPLE', 'S:jerusalem', 'S:babylon', 'S:susa'],
+    where: 'No king now — a governor&rsquo;s flag at Jerusalem. <strong>Haggai</strong> and <strong>Zechariah</strong> stand among the returnees from 520; <strong>Malachi</strong>&rsquo;s last word comes a century after the road opened. The whole map rests under one settled teal wash: the Persian peace.',
+    what: 'Babylon falls in a night (539, Dan 5); within a year Cyrus&rsquo;s decree opens the road home (538, Ezra 1) — the same road the exiles walked east, now running west. After sixteen stalled years, two prophets restart the temple; it stands in 516, almost exactly seventy years after it burned (Ezra 6).',
+    so: 'The storm is over and the map has gone quiet — and the last pins fight apathy, not invasion (Hag 1:4; Mal 1:2). This unspectacular Persian peace is the stage God set and held until the fullness of time (Gal 4:4): four silent centuries from Malachi&rsquo;s last word to a voice crying in the wilderness.',
+    counsel: 'The post-exilic prophets counsel the long flat stretch after the crisis — drift, discouragement, &lsquo;is this all?&rsquo; Most ministry happens there.' }
+];
+
+var touring = false, tourIdx = 0, tourTimer = null, tourDelay = null;
+var tourBtn = document.getElementById('tourBtn');
+var tourPrevBtn = document.getElementById('tourPrev');
+var tourNextBtn = document.getElementById('tourNext');
+var tourExitBtn = document.getElementById('tourExit');
+var tourDots = document.getElementById('tourDots');
+
+var TOUR_REFS = { TN: throneN.g, TS: throneS.g, FN: fallenN.g, FS: fallenS.g, FLAG: flagS, TEMPLE: templeG };
+function refFor(token) {
+  if (TOUR_REFS[token]) return TOUR_REFS[token];
+  var m = /^P:(.+)$/.exec(token);
+  if (m) return pinEls[m[1]] ? pinEls[m[1]].g : null;
+  m = /^S:(.+)$/.exec(token);
+  if (m) return siteGroups[m[1]] || null;
+  return null;
+}
+
+TOUR.forEach(function (s, j) {
+  var d = document.createElement('button');
+  d.type = 'button';
+  d.className = 'tour-dot';
+  d.setAttribute('aria-label', 'Go to stop ' + (j + 1) + ' of ' + TOUR.length + ': ' + s.title);
+  d.addEventListener('click', function () { gotoStop(j); });
+  tourDots.appendChild(d);
+});
+
+function clearTourTimers() {
+  if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+  if (tourDelay) { clearTimeout(tourDelay); tourDelay = null; }
+  document.body.classList.remove('fast');
+}
+function clearTourFocus() {
+  var els = document.querySelectorAll('.tour-focus');
+  for (var i = 0; i < els.length; i++) els[i].classList.remove('tour-focus');
+}
+
+function gotoStop(i) {
+  tourIdx = Math.max(0, Math.min(TOUR.length - 1, i));
+  var s = TOUR[tourIdx];
+  clearTourTimers();
+  clearTourFocus();
+  s.focus.forEach(function (t) { var el = refFor(t); if (el) el.classList.add('tour-focus'); });
+  if (reduceMotion || s.from === s.to) {
+    setYear(s.to);   // reduced motion: land instantly on the stop's final frame
+  } else {
+    setYear(s.from); // frame the opening year, hold, then sweep to the final year
+    tourDelay = setTimeout(function () {
+      document.body.classList.add('fast');
+      tourTimer = setInterval(function () {
+        if (year <= s.to) { clearTourTimers(); return; }
+        setYear(year - 1);
+      }, 110);
+    }, 1500);
+  }
+  document.getElementById('tourStepLabel').textContent = 'Watch the Storm · stop ' + (tourIdx + 1) + ' of ' + TOUR.length;
+  document.getElementById('tourTitle').innerHTML = '<span class="ty">' + s.label + '</span>' + s.title;
+  document.getElementById('tourWhere').innerHTML = s.where;
+  document.getElementById('tourWhat').innerHTML = s.what;
+  document.getElementById('tourSo').innerHTML = s.so;
+  document.getElementById('tourCounsel').innerHTML = '<span class="ck">Counseling bridge</span>' + s.counsel;
+  tourPrevBtn.disabled = tourIdx === 0;
+  tourNextBtn.innerHTML = tourIdx === TOUR.length - 1 ? 'Finish &#10022;' : 'Next &#8594;';
+  tourNextBtn.setAttribute('aria-label', tourIdx === TOUR.length - 1 ? 'Finish the tour and explore freely' : 'Next stop');
+  Array.prototype.forEach.call(tourDots.children, function (d, j) {
+    d.className = 'tour-dot' + (j < tourIdx ? ' done' : '') + (j === tourIdx ? ' now' : '');
+    if (j === tourIdx) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+  });
+}
+
+function startTour(idx, focusNav) {
+  stopPlay();
+  card.classList.add('hidden');
+  touring = true;
+  document.body.classList.add('touring');
+  gotoStop(idx || 0);
+  if (focusNav) tourNextBtn.focus();
+}
+
+function exitTour(refocus) {
+  if (!touring) return;
+  touring = false;
+  document.body.classList.remove('touring');
+  clearTourTimers();
+  clearTourFocus();
+  if (refocus) tourBtn.focus();
+}
+
+tourBtn.addEventListener('click', function () { startTour(0, true); });
+tourPrevBtn.addEventListener('click', function () { gotoStop(tourIdx - 1); });
+tourNextBtn.addEventListener('click', function () {
+  if (tourIdx === TOUR.length - 1) exitTour(true); else gotoStop(tourIdx + 1);
+});
+tourExitBtn.addEventListener('click', function () { exitTour(true); });
+
+// Tapping anything on the map during the tour exits to free exploration,
+// then the tap lands normally (opening that pin/crown/city's card).
+document.getElementById('map').addEventListener('click', function () {
+  if (touring) exitTour(false);
+}, true);
+
+// Combined keyboard map: Esc closes the detail card first, then exits the
+// tour; Left/Right arrows step the tour while it is running.
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    if (!card.classList.contains('hidden')) { card.classList.add('hidden'); return; }
+    if (touring) exitTour(true);
+    return;
+  }
+  if (!touring) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); if (tourIdx < TOUR.length - 1) gotoStop(tourIdx + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); if (tourIdx > 0) gotoStop(tourIdx - 1); }
+});
+
+// ============================================================
+// EXPAND (fullscreen, iframe-safe: wrapped in try/catch, hidden if unsupported)
+// ============================================================
+var expandBtn = document.getElementById('expandBtn');
+if (!document.documentElement.requestFullscreen) {
+  expandBtn.style.display = 'none';
+} else {
+  expandBtn.addEventListener('click', function () {
+    try {
+      if (document.fullscreenElement) {
+        var p1 = document.exitFullscreen();
+        if (p1 && p1['catch']) p1['catch'](function () {});
+      } else {
+        var p2 = document.documentElement.requestFullscreen();
+        if (p2 && p2['catch']) p2['catch'](function () {});
+      }
+    } catch (err) { /* fullscreen unavailable in this embed */ }
+  });
+  document.addEventListener('fullscreenchange', function () {
+    var fs = !!document.fullscreenElement;
+    expandBtn.innerHTML = fs ? '&#10005; Exit' : '&#x26F6; Expand';
+    expandBtn.setAttribute('aria-label', fs ? 'Exit fullscreen' : 'Expand to fullscreen');
+  });
+}
+
+// ============================================================
+// READ THIS MAP AS TEXT — prose equivalent (locations + inference flags,
+// empire directions of approach, and the tour's seven moments)
+// ============================================================
+(function buildTextVersion() {
+  var body = document.getElementById('textVersionBody');
+  var LOC = {
+    "Obadiah":   'shown in Judah (open ring — location inferred), addressing Edom to the southeast',
+    "Joel":      'shown at Jerusalem (open ring — location inferred from his Judah audience)',
+    "Jonah":     'sent to Nineveh — the only prophet sent to the enemy&rsquo;s capital, some six hundred miles from every other prophet on this map',
+    "Amos":      'from Tekoa in Judah, ministering north at Bethel — the map draws his walk-line',
+    "Hosea":     'in the northern kingdom, near Samaria',
+    "Isaiah":    'Jerusalem',
+    "Micah":     'the Judean countryside near Lachish (his hometown Moresheth lay nearby)',
+    "Nahum":     'shown in Judah (open ring — location inferred), addressing Nineveh six hundred miles to the northeast',
+    "Zephaniah": 'shown at Jerusalem (open ring — location inferred from his Judah audience)',
+    "Habakkuk":  'shown at Jerusalem (open ring — location inferred from his Judah audience)',
+    "Jeremiah":  'Jerusalem through the fall; forced into Egypt after 586 (Jer 43–44)',
+    "Ezekiel":   'among the exiles by the Chebar canal in Babylonia',
+    "Daniel":    'the royal court at Babylon',
+    "Haggai":    'Jerusalem, among the returnees',
+    "Zechariah": 'Jerusalem, among the returnees',
+    "Malachi":   'Jerusalem, post-exilic Judah'
+  };
+  var DIR = [
+    'background pressure from the southwest (Shishak&rsquo;s raid, 925)',
+    'pressure from the northeast, out of Damascus',
+    'the storm front that sweeps down from the north',
+    'a brief lunge up the coast from the southwest',
+    'the front that floods in from the east',
+    'a settled wash from the east — peace, not invasion'
+  ];
+  var html = '<h3>Where each prophet stood — 16 writing prophets</h3><ul>';
+  prophets.forEach(function (p) {
+    html += '<li><strong>' + esc(p.name) + '</strong> — ' + dateRange(p.start, p.end) +
+      (p.altStart ? ' (alternative conservative dating ' + dateRange(p.altStart, p.altEnd) + ')' : '') +
+      ' — ' + LOC[p.name] + '. Audience: ' + esc(p.audience) + ' (anchor ' + esc(p.anchor) + ').</li>';
+  });
+  html += '</ul><h3>The empire sequence — direction of approach</h3><ol>';
+  empires.forEach(function (emp, i) {
+    html += '<li><strong>' + esc(emp.name) + '</strong> — ' + dateRange(emp.start, emp.end) + ' — ' + DIR[i] + '. ' + esc(emp.note) + '</li>';
+  });
+  html += '</ol><h3>The seven moments of the Watch the Storm tour</h3><ol>';
+  TOUR.forEach(function (s) {
+    html += '<li><strong>' + s.label + ' — ' + s.title + '.</strong> ' + s.where + ' ' + s.what + ' ' + s.so +
+      ' <em>Counseling bridge:</em> ' + s.counsel + '</li>';
+  });
+  html += '</ol><p>Chronology: Thiele, with McFall&rsquo;s refinements; dates BC. The map is schematic, like a transit map; empire fronts are interpolated between dated anchors. Open-ring pins (Joel, Obadiah, Nahum, Zephaniah, Habakkuk) mark prophets whose books name no ministry location — their placement is inferred from audience. Kings, events, and empires carry their own detail cards on the map itself; the companion timeline <em>Concurrent Voices</em> is the semester reference for who-reigned-when.</p>';
+  body.innerHTML = html;
+})();
+
+// ============================================================
+// INIT — the Watch the Storm tour is the default landing mode.
+// Deep links: #tour or #tour=N (open the tour at stop N of 7)
+//             #y=YEAR (open free exploration at YEAR BC)
+// ============================================================
+var mTour = /^#tour(?:=(\d+))?$/.exec(window.location.hash || '');
+var hashY = /[#&]y=(\d+)/.exec(window.location.hash || '');
+if (hashY && !mTour) {
+  year = clampYear(parseInt(hashY[1], 10));
+  render();
+} else {
+  render();
+  startTour(mTour && mTour[1] ? parseInt(mTour[1], 10) - 1 : 0, false);
+}
+
+})();
+</script>
+</body>
+</html>
